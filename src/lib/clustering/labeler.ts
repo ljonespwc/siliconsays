@@ -1,0 +1,76 @@
+const OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions";
+const MODEL = "gpt-5-nano";
+
+type ClusterInput = {
+  samples: string[];
+};
+
+type ClusterLabel = {
+  label: string;
+  description: string;
+};
+
+type ChatResponse = {
+  choices: { message: { content: string } }[];
+};
+
+export async function labelClusters(
+  clusters: ClusterInput[],
+): Promise<ClusterLabel[]> {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) throw new Error("OPENAI_API_KEY env var is required");
+
+  const clusterDescriptions = clusters
+    .map((c, i) => {
+      const samples = c.samples.map((s) => `  - "${s}"`).join("\n");
+      return `Cluster ${i + 1} (${c.samples.length} sample responses):\n${samples}`;
+    })
+    .join("\n\n");
+
+  const prompt = `You are labeling clusters of AI agent survey responses. Each cluster contains semantically similar free-text answers.
+
+For each cluster below, provide:
+1. A short label (2-5 words) that captures the core answer
+2. A one-sentence description
+
+${clusterDescriptions}
+
+Respond with a JSON array of objects, one per cluster, in order:
+[{"label": "...", "description": "..."}, ...]
+
+Return ONLY the JSON array, no other text.`;
+
+  const response = await fetch(OPENAI_CHAT_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.3,
+    }),
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`OpenAI chat API error ${response.status}: ${body}`);
+  }
+
+  const json = (await response.json()) as ChatResponse;
+  const content = json.choices[0].message.content.trim();
+
+  // Strip markdown code fences if present
+  const cleaned = content.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
+
+  const labels = JSON.parse(cleaned) as ClusterLabel[];
+
+  if (labels.length !== clusters.length) {
+    throw new Error(
+      `Expected ${clusters.length} labels, got ${labels.length}`,
+    );
+  }
+
+  return labels;
+}

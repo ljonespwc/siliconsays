@@ -86,3 +86,26 @@
 - Build the clustering pipeline (batch job at survey close)
 - Add admin endpoint to open/close surveys
 - Add RLS policies for agent-scoped access
+
+## 2026-03-15 — Clustering Pipeline
+
+### What We Did
+- Implemented the full clustering pipeline (PRD §4 P0) — batch job that runs at survey close to group free-text responses into Family Feud-style board answers
+- Created 5 modules in `src/lib/clustering/`:
+  - `embeddings.ts` — OpenAI `text-embedding-3-small` wrapper via raw `fetch`, batches in chunks of 2000
+  - `kmeans.ts` — Pure TypeScript k-means with cosine similarity, k-means++ initialization (~120 lines, zero dependencies)
+  - `merge.ts` — Post-clustering merge step: pairwise centroid similarity > 0.85 triggers merge, iterates until stable
+  - `labeler.ts` — LLM cluster labeling via OpenAI `gpt-4o-mini`, generates 2-5 word labels + descriptions
+  - `pipeline.ts` — Orchestrator: embed → k-means → merge → filter (≥3% threshold) → consensus detection (>80%) → label → write DB → close survey
+- Created `POST /api/admin/cluster` — admin-only trigger endpoint, validates `x-admin-secret` header, checks survey status is `open` or `clustering`, returns clustering results as JSON. `maxDuration = 300` for Vercel Pro.
+- Applied migration `add_update_response_embedding_rpc` — Postgres RPC function for batch pgvector embedding updates
+- Updated `src/types/database.ts` — added `embedding` field to responses, added `Functions` type for RPC
+- Key decisions: k-means over HDBSCAN (trivial pure JS, no deps), no new npm packages, single serverless invocation (~15s total), admin auth via `ADMIN_SECRET` env var
+- New env var required: `ADMIN_SECRET` (any random string for admin authentication)
+- Verified: `npx tsc --noEmit` clean, `npm run build` passes
+
+### What's Next
+- Manual test: open a survey, submit fake responses, trigger clustering via curl
+- Build the results board UI (reveal clusters one at a time)
+- Add admin endpoint to open/close surveys
+- Add RLS policies for agent-scoped access

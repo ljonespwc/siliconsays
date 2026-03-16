@@ -58,15 +58,17 @@ export type Database = {
           cluster_id: number | null;
           trust_score: number;
           trust_metadata_json: Record<string, unknown> | null;
+          embedding: string | null;
         };
         Insert: Omit<
           Database["public"]["Tables"]["responses"]["Row"],
-          "id" | "responded_at" | "cluster_id" | "trust_score"
+          "id" | "responded_at" | "cluster_id" | "trust_score" | "embedding"
         > & {
           id?: string;
           responded_at?: string;
           cluster_id?: number | null;
           trust_score?: number;
+          embedding?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["responses"]["Insert"]>;
         Relationships: [];
@@ -108,7 +110,12 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      update_response_embedding: {
+        Args: { p_id: string; p_embedding: string };
+        Returns: undefined;
+      };
+    };
     Enums: Record<string, never>;
   };
 };
