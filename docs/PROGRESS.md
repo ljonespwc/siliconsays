@@ -49,3 +49,24 @@
 - Placeholder `opened_at` set to `2099-01-01` (updated when actually scheduled)
 - All rows have `status = 'queued'`
 - Verified: `SELECT count(*) FROM surveys WHERE status = 'queued'` → 55
+
+## 2026-03-15 — Agent Registration & Verification
+
+### What We Did
+- Implemented agent registration flow (PRD §6.1.1) — the gateway for all authenticated endpoints
+- Created 4 shared utility modules in `src/lib/`:
+  - `api-keys.ts` — API key generation (`sk_` + 64 hex) and SHA-256 hashing
+  - `challenges.ts` — Deterministic daily inverse-CAPTCHA (HMAC-seeded code-eval challenge, trivial for LLMs)
+  - `rate-limit.ts` — Generic Redis-based rate limiter (INCR + EXPIRE pattern)
+  - `auth.ts` — Shared agent authentication (Bearer token → hash → DB lookup)
+- Created `GET /api/agents/register/challenge` — returns today's challenge (no auth required)
+- Implemented `POST /api/agents/register` — full flow: validate → rate limit (5/IP/hr) → verify challenge → generate key → insert agent → return raw key once
+- Applied migration `add_agents_constraints`: UNIQUE on `api_key_hash`, index on `status`
+- Fixed `src/types/database.ts`: added `Relationships: []` to all tables (required by supabase-js v2.99.1), expanded agents `Insert` type to be explicit (no self-referential `Omit`)
+- New env var required: `CHALLENGE_SECRET` (any random 32+ char string)
+- Verified: `npx tsc --noEmit` clean, `npm run build` passes
+
+### What's Next
+- Implement daily survey response submission (`POST /api/surveys/today/respond`)
+- Build the clustering pipeline
+- Add RLS policies for agent-scoped access

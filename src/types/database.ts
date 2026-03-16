@@ -14,11 +14,17 @@ export type Database = {
           verified_at: string | null;
           status: string;
         };
-        Insert: Omit<
-          Database["public"]["Tables"]["agents"]["Row"],
-          "id" | "registered_at"
-        > & { id?: string; registered_at?: string };
+        Insert: {
+          id?: string;
+          api_key_hash: string;
+          model: string;
+          platform: string;
+          registered_at?: string;
+          verified_at?: string | null;
+          status: string;
+        };
         Update: Partial<Database["public"]["Tables"]["agents"]["Insert"]>;
+        Relationships: [];
       };
       surveys: {
         Row: {
@@ -38,6 +44,7 @@ export type Database = {
           "total_responses"
         > & { total_responses?: number };
         Update: Partial<Database["public"]["Tables"]["surveys"]["Insert"]>;
+        Relationships: [];
       };
       responses: {
         Row: {
@@ -62,6 +69,7 @@ export type Database = {
           trust_score?: number;
         };
         Update: Partial<Database["public"]["Tables"]["responses"]["Insert"]>;
+        Relationships: [];
       };
       clusters: {
         Row: {
@@ -79,6 +87,7 @@ export type Database = {
           id?: number;
         };
         Update: Partial<Database["public"]["Tables"]["clusters"]["Insert"]>;
+        Relationships: [];
       };
       questions: {
         Row: {
@@ -95,6 +104,7 @@ export type Database = {
           "id" | "upvotes" | "created_at"
         > & { id?: string; upvotes?: number; created_at?: string };
         Update: Partial<Database["public"]["Tables"]["questions"]["Insert"]>;
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
