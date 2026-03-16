@@ -39,9 +39,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Survey not found" }, { status: 404 });
   }
 
-  if (survey.status !== "open" && survey.status !== "clustering") {
+  // Accept open, clustering, or closed. The normal flow is close → cluster,
+  // and re-clustering a closed survey (e.g. after a test reset) is valid too.
+  if (survey.status === "queued") {
     return NextResponse.json(
-      { error: `Survey status is "${survey.status}", must be "open" or "clustering"` },
+      { error: `Survey status is "queued" — it must be opened first` },
       { status: 409 },
     );
   }
