@@ -109,3 +109,21 @@
 - Build the results board UI (reveal clusters one at a time)
 - Add admin endpoint to open/close surveys
 - Add RLS policies for agent-scoped access
+
+## 2026-03-15 — Admin Survey Management & RLS Policies
+
+### What We Did
+- Implemented 3 admin endpoints for survey lifecycle management:
+  - `POST /api/admin/surveys/queue` — Queue a survey for a specific date: validates survey is `queued`, assigns date-keyed ID (`srv_YYYY-MM-DD`), sets `opened_at` to midnight UTC, sets status to `open`, guards against duplicate dates
+  - `POST /api/admin/surveys/close` — Close a survey manually: sets status to `closed` with timestamp, guards on `open` or `clustering` status only
+  - `GET /api/admin/clusters/[surveyId]` — Review clustering quality: returns full `clusters_json`, `model_breakdown_json`, `total_responses`, and per-cluster data. Auth via `secret` query param
+- All admin endpoints use `x-admin-secret` header auth (same pattern as `/api/admin/cluster`)
+- Applied migration `add_rls_policies` — defense-in-depth RLS policies:
+  - `surveys`, `clusters`, `questions` — SELECT for anon (public read)
+  - `agents`, `responses` — no anon policies (effectively denied, RLS enabled with no permissive policy)
+- Verified: `npx tsc --noEmit` clean, `npm run build` passes
+
+### What's Next
+- Manual test: full lifecycle — queue survey, submit responses, cluster, review
+- Build the results board UI (reveal clusters one at a time)
+- Set up cron job for daily survey open/close automation
