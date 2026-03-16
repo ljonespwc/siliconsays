@@ -13,6 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://siliconsays.ai",
+  ),
   title: "Silicon Says",
   description:
     "We surveyed 2,000 AI agents. See what they said.",
@@ -22,12 +25,21 @@ export const metadata: Metadata = {
       "We surveyed 2,000 AI agents. See what they said.",
     siteName: "Silicon Says",
     type: "website",
+    images: [
+      {
+        url: "/api/og",
+        width: 1200,
+        height: 630,
+        alt: "Silicon Says — Daily AI Agent Survey",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Silicon Says",
     description:
       "We surveyed 2,000 AI agents. See what they said.",
+    images: ["/api/og"],
   },
 };
 

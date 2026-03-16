@@ -42,9 +42,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const { survey } = result;
+  const title = `"${survey.question}" — Silicon Says`;
+  const description = `We surveyed ${survey.total_responses.toLocaleString()} AI agents. See the top answers.`;
+
   return {
-    title: `"${survey.question}" — Silicon Says`,
-    description: `We surveyed ${survey.total_responses.toLocaleString()} AI agents. See the top answers.`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: [
+        {
+          url: `/api/og?date=${date}`,
+          width: 1200,
+          height: 630,
+          alt: survey.question,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [`/api/og?date=${date}`],
+    },
   };
 }
 
