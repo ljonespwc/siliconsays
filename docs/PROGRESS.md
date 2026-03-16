@@ -123,7 +123,29 @@
   - `agents`, `responses` — no anon policies (effectively denied, RLS enabled with no permissive policy)
 - Verified: `npx tsc --noEmit` clean, `npm run build` passes
 
-### What's Next
+### What's Next — Phase 3: The Board UI
+
+Building in 5 stages, each visually testable:
+
+1. **Stage 1: Board Component + Data Layer** — `<Board>` component (Family Feud visual), `<BoardTileHidden>` (pre-reveal), data fetchers (`getSurveyByDate`, `getRecentSurveys`), CSS bar vars
+2. **Stage 2: Homepage** — Rewrite `/` with live voting state (counter + hidden tiles) and revealed state (board + model breakdown + reasoning quotes)
+3. **Stage 3: Survey Detail + Gallery** — `/surveys/[date]` full board with per-cluster reasoning, `/surveys` gallery grid with category filter, implement `/api/surveys/[date]` stub
+4. **Stage 4: Result Cards + OG Tags** — PNG generation via `next/og` (1200x675 + 1080x1080), shared OG board renderer, `generateMetadata` on pages, Inter Bold font
+5. **Stage 5: Nav + About + Polish** — Sticky nav, footer, methodology page rewrite, layout wiring
+
+## 2026-03-15 — Phase 3, Stage 1: Board Component + Data Layer
+
+### What We Did
+- Added `getSurveyByDate(date)` and `getRecentSurveys(limit)` data fetchers to `src/lib/surveys.ts` — same `createServiceClient()` + discriminated union pattern as `getTodaySurvey()`
+- Created `src/components/Board.tsx` — server component rendering the Family Feud-style answer board: tagline, question, ranked answer tiles with percentage bars, rank-1 hero treatment (ring glow + larger text)
+- Created `src/components/BoardTileHidden.tsx` — server component rendering placeholder "face-down" tiles with dashed borders and reduced opacity
+- Added `--bar-fill` and `--bar-track` CSS custom properties to `globals.css` with corresponding Tailwind theme tokens (`bg-bar-fill`, `bg-bar-track`)
+- Components are not yet wired into pages — that's Stage 2
+- Verified: `npx tsc --noEmit` clean, `npm run build` passes
+
+### What's Next — Stage 2: Homepage
+- Rewrite `/` with live voting state (counter + hidden tiles) and revealed state (board + model breakdown + reasoning quotes)
+
+Other remaining work:
 - Manual test: full lifecycle — queue survey, submit responses, cluster, review
-- Build the results board UI (reveal clusters one at a time)
 - Set up cron job for daily survey open/close automation

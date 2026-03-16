@@ -33,3 +33,52 @@ export async function getTodaySurvey(): Promise<SurveyResult> {
 
   return { survey: data as Survey };
 }
+
+/**
+ * Fetch a survey by date string (YYYY-MM-DD).
+ * Returns the survey regardless of status.
+ */
+export async function getSurveyByDate(date: string): Promise<SurveyResult> {
+  const supabase = createServiceClient();
+  const id = `srv_${date}`;
+
+  const { data, error } = await supabase
+    .from("surveys")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error || !data) {
+    return { error: `No survey found for ${date}` };
+  }
+
+  return { survey: data as Survey };
+}
+
+type SurveysListSuccess = { surveys: Survey[]; error?: undefined };
+type SurveysListError = { surveys?: undefined; error: string };
+type SurveysListResult = SurveysListSuccess | SurveysListError;
+
+/**
+ * Fetch recent closed surveys for gallery display.
+ */
+export async function getRecentSurveys(
+  limit: number,
+): Promise<SurveysListResult> {
+  const supabase = createServiceClient();
+
+  const { data, error } = await supabase
+    .from("surveys")
+    .select(
+      "id, question, category, opened_at, total_responses, clusters_json",
+    )
+    .eq("status", "closed")
+    .order("opened_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  return { surveys: (data ?? []) as Survey[] };
+}

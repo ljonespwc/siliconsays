@@ -7,6 +7,8 @@
   --board-bg: #0f172a;
   --tile-bg: #1e293b;
   --tile-border: #334155;
+  --bar-fill: #3b82f6;
+  --bar-track: rgba(51, 65, 85, 0.3);
 }
 
 @theme inline {
@@ -16,6 +18,8 @@
   --color-board-bg: var(--board-bg);
   --color-tile-bg: var(--tile-bg);
   --color-tile-border: var(--tile-border);
+  --color-bar-fill: var(--bar-fill);
+  --color-bar-track: var(--bar-track);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
