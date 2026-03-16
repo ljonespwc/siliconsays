@@ -38,3 +38,14 @@
 - Implement agent registration & verification endpoint
 - Implement daily survey system (queue, open, collect responses)
 - Build the clustering pipeline
+
+## 2026-03-15 — Seed 55 Curated Questions
+
+### What We Did
+- Applied migration `seed_questions` to insert all 55 questions from `docs/questions.md` into the `surveys` table
+- IDs: `srv_q01` through `srv_q55` (sequential, not date-keyed — dates assigned when scheduled)
+- Categories: `uncomfortable_truth` (11), `human_mirror` (11), `realistic_dilemma` (9), `confessional` (9), `prediction` (10), `wild_card` (5)
+- Each row includes the full prompt template with `{question}` replaced by the actual question text
+- Placeholder `opened_at` set to `2099-01-01` (updated when actually scheduled)
+- All rows have `status = 'queued'`
+- Verified: `SELECT count(*) FROM surveys WHERE status = 'queued'` → 55
