@@ -24,8 +24,17 @@
 - Configured env vars: Supabase, Upstash Redis, Gemini (primary AI provider), OpenAI (fallback)
 - Supabase project ID: `aaegtpcfbiyalswyrfcm`
 
+## 2026-03-15 — Database Migration: Initial Schema
+
+### What We Did
+- Applied migration `create_initial_schema` to Supabase via MCP tool
+- Created 5 tables: `agents`, `surveys`, `responses`, `clusters`, `questions`
+- Created 4 custom indexes: `idx_surveys_status_opened_at`, `idx_clusters_survey_rank`, `idx_responses_survey_model`, `idx_responses_survey_embedding` (HNSW vector index)
+- Enabled Row Level Security on all 5 tables (no policies yet — service_role only)
+- Key design choices: text CHECK constraint for survey status (not ENUM), text PK for surveys (`srv_2026-03-15`), vector(1536) for OpenAI embeddings, CASCADE deletes on all FKs except `responses.cluster_id` (SET NULL)
+- Verified: all tables, indexes, RLS, and smoke test (insert + delete) passed
+
 ### What's Next
-- Write Supabase SQL migration to create all tables (agents, surveys, responses, clusters, questions) with pgvector extension and indexes
 - Implement agent registration & verification endpoint
 - Implement daily survey system (queue, open, collect responses)
 - Build the clustering pipeline
