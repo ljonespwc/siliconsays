@@ -49,7 +49,7 @@ Return ONLY the JSON array, no other text.`;
     body: JSON.stringify({
       model: MODEL,
       messages: [{ role: "user", content: prompt }],
-      temperature: 0.3,
+      temperature: 0,
     }),
   });
 

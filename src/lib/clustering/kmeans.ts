@@ -21,14 +21,37 @@ export type KMeansResult = {
   clusterSizes: number[];
 };
 
-function randInt(max: number): number {
-  return Math.floor(Math.random() * max);
+// Seeded PRNG (mulberry32) — deterministic random sequence from a single
+// 32-bit seed. Same seed always produces the same cluster assignments.
+function createRng(seed: number): () => number {
+  let s = seed | 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-// k-means++ initialization: pick initial centroids spread apart
-function initCentroids(vectors: number[][], k: number): number[][] {
+// Derive a stable 32-bit seed from a string (e.g. survey ID).
+// Simple hash — doesn't need to be cryptographic, just deterministic.
+function hashSeed(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+  }
+  return hash;
+}
+
+// k-means++ initialization: pick initial centroids spread apart.
+// Uses the seeded RNG so the same data always produces the same centroids.
+function initCentroids(
+  vectors: number[][],
+  k: number,
+  rng: () => number,
+): number[][] {
   const n = vectors.length;
-  const centroids: number[][] = [vectors[randInt(n)]];
+  const centroids: number[][] = [vectors[Math.floor(rng() * n)]];
 
   for (let c = 1; c < k; c++) {
     const distances = vectors.map((v) => {
@@ -42,7 +65,7 @@ function initCentroids(vectors: number[][], k: number): number[][] {
     // Weighted random selection proportional to distance²
     const weights = distances.map((d) => d * d);
     const totalWeight = weights.reduce((a, b) => a + b, 0);
-    let r = Math.random() * totalWeight;
+    let r = rng() * totalWeight;
     let idx = 0;
     for (let i = 0; i < n; i++) {
       r -= weights[i];
@@ -71,6 +94,7 @@ export function kMeansCosine(
   vectors: number[][],
   k: number,
   maxIter = 50,
+  seed = "default",
 ): KMeansResult {
   const n = vectors.length;
   const dims = vectors[0].length;
@@ -84,7 +108,8 @@ export function kMeansCosine(
     };
   }
 
-  let centroids = initCentroids(vectors, k);
+  const rng = createRng(hashSeed(seed));
+  let centroids = initCentroids(vectors, k, rng);
   let assignments = new Array<number>(n).fill(0);
 
   for (let iter = 0; iter < maxIter; iter++) {

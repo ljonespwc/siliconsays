@@ -70,9 +70,9 @@ export async function runClusteringPipeline(
     return JSON.parse(r.embedding!) as number[];
   });
 
-  // 5. Run k-means
+  // 5. Run k-means (seeded by surveyId for deterministic results)
   const k = Math.min(8, Math.ceil(totalResponses / 20));
-  const kmeansResult = kMeansCosine(vectors, Math.max(k, 2));
+  const kmeansResult = kMeansCosine(vectors, Math.max(k, 2), 50, surveyId);
 
   // 6. Merge similar clusters
   const merged = mergeSimilarClusters(
