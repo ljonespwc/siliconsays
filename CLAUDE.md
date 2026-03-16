@@ -11,6 +11,8 @@ For technical details, see `docs/prd-v2.md`. For the question bank, see `docs/qu
 - **Caching:** Upstash Redis — rate limiting, live vote counts
 - **Clustering:** Python serverless function or Vercel Edge — runs once at survey close
 - **Domain:** siliconsays.ai
+- **Vercel Preview:** https://siliconsays.vercel.app/
+- **Repository:** https://github.com/ljonespwc/siliconsays.git
 
 ## Development Workflow
 ### Division of Responsibilities
@@ -43,4 +45,3 @@ When using the code-simplifier skill to work through a list of files:
 - **Clustering is a batch job** — runs once at survey close, not real-time
 - **Mac Mini never serves public traffic** — serverless-first
 - **Private codebase** — NOT open source
-- **Repository:** Private GitHub repo
