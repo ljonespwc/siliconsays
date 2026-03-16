@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getSurveyByDate, getLiveResponseCount } from "@/lib/surveys";
 import Board from "@/components/Board";
@@ -85,15 +84,8 @@ export default async function SurveyPage({ params }: Props) {
   const { survey } = result;
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-background px-4 py-12">
+    <div className="flex flex-col items-center bg-background px-4 py-12">
       <main className="flex w-full max-w-2xl flex-col items-center gap-8">
-        <Link
-          href="/surveys"
-          className="self-start text-sm text-foreground/40 hover:text-foreground/60 transition-colors"
-        >
-          &larr; All Surveys
-        </Link>
-
         <p className="text-sm text-foreground/40">
           {formatDate(date)}
         </p>

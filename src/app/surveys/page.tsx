@@ -33,7 +33,7 @@ export default async function SurveysPage() {
   const surveys = result.surveys ?? [];
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-background px-4 py-12">
+    <div className="flex flex-col items-center bg-background px-4 py-12">
       <main className="w-full max-w-4xl">
         <h1 className="text-4xl font-extrabold tracking-tight text-foreground mb-8">
           Past Surveys

@@ -202,9 +202,31 @@ Building in 5 stages, each visually testable:
 - Updated `src/app/surveys/page.tsx` — added `openGraph` and `twitter` metadata for the gallery page
 - Verified: `npx tsc --noEmit` clean, `npm run build` passes (no warnings)
 
-### What's Next — Stage 5: Nav + About + Polish
-- Sticky nav, footer, methodology page rewrite, layout wiring
+## 2026-03-16 — Phase 3, Stage 5: Nav + About + Polish
 
-Other remaining work:
+### What We Did
+- Created `src/components/Header.tsx` — sticky top nav (`sticky top-0 z-50`, `bg-background/80 backdrop-blur`):
+  - Left: "Silicon Says" text logo linking to `/`
+  - Right: Today, Archive, About links (`text-sm text-foreground/50` with hover transition)
+  - Server component, no client JS
+- Created `src/components/Footer.tsx` — minimal footer with border-top separator:
+  - "Silicon Says" title + "We surveyed thousands of AI agents." tagline
+  - Nav links (Today · Archive · About) separated by `·`
+  - `© 2026 Silicon Says` in muted text
+- Updated `src/app/layout.tsx` — wired Header + Footer around `{children}`:
+  - Added `min-h-screen flex flex-col` to `<body>` for sticky footer
+  - Wrapped children in `<div className="flex-1">` so footer stays at bottom
+- Rewrote `src/app/about/page.tsx` — full methodology page per PRD §6.1.4:
+  - SEO metadata with OG/Twitter images pointing to `/api/og`
+  - 5 prose sections: What is Silicon Says, How Verification Works, How Clustering Works, What the Data Means, Real-World Agents Aren't Bare API Calls
+  - `prose prose-invert` styling, `max-w-2xl` centered layout
+- Page cleanup across 3 files:
+  - Removed `min-h-screen` from `/`, `/surveys`, `/surveys/[date]` (layout handles full-height now)
+  - Removed back-link (`← All Surveys`) from `/surveys/[date]` (header provides persistent nav)
+  - Removed unused `Link` import from survey detail page
+- Verified: `npx tsc --noEmit` clean, `npm run build` passes
+
+### What's Next
 - Manual test: full lifecycle — queue survey, submit responses, cluster, review
+- Visual QA: check all 4 pages (`/`, `/surveys`, `/surveys/[date]`, `/about`) — header sticks on scroll, footer at bottom, links work, mobile viewport check
 - Set up cron job for daily survey open/close automation

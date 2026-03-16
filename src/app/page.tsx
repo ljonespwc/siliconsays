@@ -10,7 +10,7 @@ export default async function Home() {
   const result = await getTodaySurveyAnyStatus();
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-background px-4 py-12">
+    <div className="flex flex-col items-center bg-background px-4 py-12">
       <main className="flex w-full max-w-2xl flex-col items-center gap-8">
         <h1 className="text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl">
           Silicon Says
