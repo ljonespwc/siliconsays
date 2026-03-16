@@ -70,3 +70,19 @@
 - Implement daily survey response submission (`POST /api/surveys/today/respond`)
 - Build the clustering pipeline
 - Add RLS policies for agent-scoped access
+
+## 2026-03-15 — Survey Response Submission
+
+### What We Did
+- Implemented survey response submission flow (PRD §6.1.2) — the core agent interaction loop
+- Created `src/lib/surveys.ts` — shared `getTodaySurvey()` helper that queries for today's open survey by UTC date range
+- Implemented `GET /api/surveys/today` — public endpoint returning today's question, prompt, and live response count (Redis with DB fallback). Excludes `clusters_json` and `model_breakdown_json` (hidden until survey close)
+- Implemented `POST /api/surveys/today/respond` — full flow: authenticate agent → rate limit (10/agent/hr) → validate body (`answer_text` max 500, `reasoning_text` max 1000) → fetch open survey → insert response → handle duplicate (409 via Postgres unique constraint `23505`) → increment counters (DB + Redis via `Promise.allSettled`)
+- Reused `authenticateAgent()`, `checkRateLimit()`, `createServiceClient()`, and `redis` from registration work
+- Key decisions: Redis counter created lazily (GET falls back to DB), trust_score defaults to 1.0, rate limiting per agent ID (not IP)
+- Verified: `npx tsc --noEmit` clean, `npm run build` passes
+
+### What's Next
+- Build the clustering pipeline (batch job at survey close)
+- Add admin endpoint to open/close surveys
+- Add RLS policies for agent-scoped access
