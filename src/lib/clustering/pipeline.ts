@@ -74,11 +74,12 @@ export async function runClusteringPipeline(
   const k = Math.min(8, Math.ceil(totalResponses / 20));
   const kmeansResult = kMeansCosine(vectors, Math.max(k, 2), 50, surveyId);
 
-  // 6. Merge similar clusters
+  // 6. Merge similar clusters (0.93 threshold — only merge near-duplicates,
+  // preserving distinct-but-related clusters for a richer board)
   const merged = mergeSimilarClusters(
     kmeansResult.centroids,
     kmeansResult.assignments,
-    0.85,
+    0.93,
   );
 
   // 7. Filter: clusters with ≥3% kept; rest → "Other"
