@@ -184,6 +184,27 @@ Building in 5 stages, each visually testable:
 - Shared OG board renderer
 - `generateMetadata` with OG images on survey pages
 
+## 2026-03-16 — Phase 3, Stage 4: Result Cards + OG Tags
+
+### What We Did
+- Created `src/lib/og-colors.ts` — shared theme hex values for OG image rendering (can't use CSS vars in Satori)
+- Created `src/app/api/og/route.tsx` — edge runtime OG image generator using `next/og` `ImageResponse`:
+  - `GET /api/og?date=YYYY-MM-DD&size=landscape|square` (1200×630 default, 1080×1080 square)
+  - Fetches survey via `getSurveyByDate()`, renders top 5 clusters as horizontal bar chart
+  - Rank number (mono, blue accent), label (bold, white), percentage bar (blue fill on dark track), percentage (mono, right-aligned)
+  - Rank 1 gets hero treatment (larger text, higher opacity bar)
+  - Header: "We surveyed N AI agents..." tagline + quoted question
+  - Footer: `siliconsays.ai` + formatted date
+  - Fallback branded card when no date, invalid date, no survey, or no clusters
+  - Inter Bold font fetched from Google Fonts at render time
+- Updated `src/app/surveys/[date]/page.tsx` — `generateMetadata()` now includes `openGraph` and `twitter` image tags pointing to `/api/og?date=...`
+- Updated `src/app/layout.tsx` — added `metadataBase` (`https://siliconsays.ai`), default OG/Twitter images (`/api/og` fallback card) for all pages without their own
+- Updated `src/app/surveys/page.tsx` — added `openGraph` and `twitter` metadata for the gallery page
+- Verified: `npx tsc --noEmit` clean, `npm run build` passes (no warnings)
+
+### What's Next — Stage 5: Nav + About + Polish
+- Sticky nav, footer, methodology page rewrite, layout wiring
+
 Other remaining work:
 - Manual test: full lifecycle — queue survey, submit responses, cluster, review
 - Set up cron job for daily survey open/close automation
