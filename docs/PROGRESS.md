@@ -161,6 +161,29 @@ Building in 5 stages, each visually testable:
 - `/surveys/[date]` full board with per-cluster reasoning
 - `/surveys` gallery grid with category filter
 
+## 2026-03-16 — Phase 3, Stage 3: Survey Detail + Gallery
+
+### What We Did
+- Rewrote `src/app/surveys/[date]/page.tsx` — async server component with ISR (`revalidate = 60`):
+  - Date param validation (`YYYY-MM-DD` regex) → `notFound()` on invalid or missing survey
+  - `generateMetadata()` for SEO: title = `"{question}" — Silicon Says`, description includes response count
+  - **Closed + clusters:** Full board experience with Board, ModelBreakdown, ReasoningQuotes
+  - **Open/clustering:** Teaser with question, live response count (Redis), hidden tiles, "midnight UTC" note
+  - **Fallback:** "Results being tallied" message
+  - Back link to `/surveys` gallery, formatted date subtitle (e.g. "March 16, 2026")
+- Created `src/app/surveys/page.tsx` — gallery/archive page with ISR (`revalidate = 60`):
+  - Responsive grid: 1 col mobile, 2 col `sm:`, 3 col `lg:`
+  - Cards show category badge (uppercase pill), question (2-line clamp), top answer preview (#1 label + percentage from `clusters_json[0]`), date + response count
+  - Empty state: "No completed surveys yet."
+  - Static metadata for SEO
+- No changes needed to `src/lib/surveys.ts` — `getRecentSurveys()` already selects all fields needed for gallery cards
+- Verified: `npx tsc --noEmit` clean, `npm run build` passes
+
+### What's Next — Stage 4: Result Cards + OG Tags
+- PNG generation via `next/og` (1200x675 + 1080x1080)
+- Shared OG board renderer
+- `generateMetadata` with OG images on survey pages
+
 Other remaining work:
 - Manual test: full lifecycle — queue survey, submit responses, cluster, review
 - Set up cron job for daily survey open/close automation
