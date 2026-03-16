@@ -1,5 +1,5 @@
 const OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions";
-const MODEL = "gpt-5-nano";
+const MODEL = "gpt-4.1-mini";
 
 type ClusterInput = {
   samples: string[];
