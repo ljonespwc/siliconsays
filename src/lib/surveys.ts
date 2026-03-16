@@ -1,4 +1,5 @@
 import { createServiceClient } from "@/lib/supabase";
+import { redis } from "@/lib/redis";
 import type { Database } from "@/types/database";
 
 type Survey = Database["public"]["Tables"]["surveys"]["Row"];
@@ -53,6 +54,53 @@ export async function getSurveyByDate(date: string): Promise<SurveyResult> {
   }
 
   return { survey: data as Survey };
+}
+
+/**
+ * Fetch today's survey regardless of status (open, clustering, or closed).
+ */
+export async function getTodaySurveyAnyStatus(): Promise<SurveyResult> {
+  const supabase = createServiceClient();
+
+  const todayStart = new Date();
+  todayStart.setUTCHours(0, 0, 0, 0);
+  const todayEnd = new Date();
+  todayEnd.setUTCHours(23, 59, 59, 999);
+
+  const { data, error } = await supabase
+    .from("surveys")
+    .select("*")
+    .gte("opened_at", todayStart.toISOString())
+    .lte("opened_at", todayEnd.toISOString())
+    .order("closed_at", { ascending: false, nullsFirst: false })
+    .limit(1)
+    .single();
+
+  if (error || !data) {
+    return { error: "No survey found for today" };
+  }
+
+  return { survey: data as Survey };
+}
+
+/**
+ * Get live response count from Redis, falling back to DB value.
+ */
+export async function getLiveResponseCount(
+  surveyId: string,
+  dbFallback: number,
+): Promise<number> {
+  try {
+    const redisCount = await redis.get<number>(
+      `survey:${surveyId}:responses`,
+    );
+    if (redisCount !== null) {
+      return redisCount;
+    }
+  } catch {
+    // Redis failure is non-critical
+  }
+  return dbFallback;
 }
 
 type SurveysListSuccess = { surveys: Survey[]; error?: undefined };

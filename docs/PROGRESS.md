@@ -143,8 +143,23 @@ Building in 5 stages, each visually testable:
 - Components are not yet wired into pages — that's Stage 2
 - Verified: `npx tsc --noEmit` clean, `npm run build` passes
 
-### What's Next — Stage 2: Homepage
-- Rewrite `/` with live voting state (counter + hidden tiles) and revealed state (board + model breakdown + reasoning quotes)
+## 2026-03-15 — Phase 3, Stage 2: Homepage Rewrite
+
+### What We Did
+- Added `getTodaySurveyAnyStatus()` to `src/lib/surveys.ts` — same UTC date-range logic but no status filter, orders by `closed_at desc nulls last`
+- Added `getLiveResponseCount(surveyId, dbFallback)` to `src/lib/surveys.ts` — extracts Redis live-count pattern from `/api/surveys/today/route.ts` into a reusable function
+- Created `src/components/ModelBreakdown.tsx` — server component showing per-cluster model response counts (e.g. "GPT-4o: 142 · Claude: 98"), sorted by rank
+- Created `src/components/ReasoningQuotes.tsx` — server component with native `<details>/<summary>` (zero client JS), shows 1-2 sample agent quotes per cluster
+- Rewrote `src/app/page.tsx` as async server component with ISR (`revalidate = 30`), tri-state rendering:
+  - **Voting** (open/clustering): question card + live counter + hidden tiles
+  - **Revealed** (closed + clusters): Board + ModelBreakdown + ReasoningQuotes
+  - **Fallback** (no survey / not yet clustered): simple message
+- Implemented `GET /api/surveys/[date]` stub — date format validation, partial response for non-closed surveys, full data (clusters + model breakdown) for closed ones
+- Verified: `npx tsc --noEmit` clean, `npm run build` passes
+
+### What's Next — Stage 3: Survey Detail + Gallery
+- `/surveys/[date]` full board with per-cluster reasoning
+- `/surveys` gallery grid with category filter
 
 Other remaining work:
 - Manual test: full lifecycle — queue survey, submit responses, cluster, review
