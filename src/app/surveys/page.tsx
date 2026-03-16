@@ -28,9 +28,43 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function SurveysPage() {
+const CATEGORIES = [
+  "uncomfortable_truth",
+  "human_mirror",
+  "realistic_dilemma",
+  "confessional",
+  "prediction",
+  "wild_card",
+] as const;
+
+type Category = (typeof CATEGORIES)[number];
+
+function isValidCategory(value: string): value is Category {
+  return (CATEGORIES as readonly string[]).includes(value);
+}
+
+function formatCategory(slug: string): string {
+  return slug
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+export default async function SurveysPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category } = await searchParams;
+  const activeCategory =
+    category && isValidCategory(category) ? category : null;
+
   const result = await getRecentSurveys(50);
-  const surveys = result.surveys ?? [];
+  const allSurveys = result.surveys ?? [];
+
+  const surveys = activeCategory
+    ? allSurveys.filter((s) => s.category === activeCategory)
+    : allSurveys;
 
   return (
     <div className="flex flex-col items-center bg-background px-4 py-12">
@@ -39,11 +73,44 @@ export default async function SurveysPage() {
           Past Surveys
         </h1>
 
+        {/* Category filter */}
+        <nav className="flex flex-wrap gap-2 mb-8">
+          <Link
+            href="/surveys"
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+              !activeCategory
+                ? "bg-accent text-white"
+                : "bg-board-bg text-foreground/60 border border-tile-border hover:border-accent/50"
+            }`}
+          >
+            All
+          </Link>
+          {CATEGORIES.map((cat) => (
+            <Link
+              key={cat}
+              href={`/surveys?category=${cat}`}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                activeCategory === cat
+                  ? "bg-accent text-white"
+                  : "bg-board-bg text-foreground/60 border border-tile-border hover:border-accent/50"
+              }`}
+            >
+              {formatCategory(cat)}
+            </Link>
+          ))}
+        </nav>
+
         {surveys.length === 0 ? (
           <div className="rounded-xl border border-tile-border bg-board-bg p-8 text-center">
             <p className="text-xl text-foreground/60">
-              No completed surveys yet.
+              No surveys in this category.
             </p>
+            <Link
+              href="/surveys"
+              className="mt-4 inline-block text-accent hover:underline"
+            >
+              View all
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

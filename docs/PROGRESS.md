@@ -226,7 +226,105 @@ Building in 5 stages, each visually testable:
   - Removed unused `Link` import from survey detail page
 - Verified: `npx tsc --noEmit` clean, `npm run build` passes
 
+## 2026-03-16 — Gallery Category Filter + Share Buttons & Card Endpoint
+
+### What We Did
+- **Gallery Category Filter** — `src/app/surveys/page.tsx`:
+  - Added horizontal pill-style `<Link>` filter bar for all 6 categories + "All"
+  - Server-side filtering via `searchParams` — no client component needed
+  - Active pill styled `bg-accent text-white`, inactive with border + hover transition
+  - Empty state: "No surveys in this category." + "View all" link
+  - URL-driven (`/surveys?category=slug`) — back/forward navigation works naturally
+
+- **Shared OG Rendering** — extracted from `src/app/api/og/route.tsx` into `src/lib/og-render.tsx`:
+  - Moved `BoardCard`, `FallbackCard`, `loadInterBold()`, `formatDate()`, `SIZE` constant
+  - Simplified OG route to import from shared module — behavior unchanged
+
+- **Card PNG Endpoint** — `src/app/api/surveys/[date]/card/route.tsx`:
+  - Edge runtime, date from path param (not query string)
+  - Defaults to square (1080×1080), `?size=landscape` for 1200×630
+  - `Content-Disposition: inline; filename="siliconsays-{date}.png"`
+  - `Cache-Control: public, max-age=86400, s-maxage=86400` (closed results are immutable)
+  - Validates date format, falls back to FallbackCard if no data
+
+- **Share Buttons** — `src/components/ShareButtons.tsx`:
+  - Project's first `"use client"` component — minimal and self-contained
+  - 4 buttons: Share on X, LinkedIn, Copy Link (with "Copied!" feedback via `useState`), Download Card
+  - Inline SVG icons, pill styling consistent with project theme
+  - Wired into `src/app/surveys/[date]/page.tsx` between Board and ModelBreakdown (closed surveys only)
+
+### New Files
+- `src/lib/og-render.tsx` — shared OG/card rendering components
+- `src/app/api/surveys/[date]/card/route.tsx` — card PNG endpoint
+- `src/components/ShareButtons.tsx` — share buttons client component
+
+### Modified Files
+- `src/app/surveys/page.tsx` — searchParams filter + filter bar UI
+- `src/app/api/og/route.tsx` — simplified to import from og-render
+- `src/app/surveys/[date]/page.tsx` — added ShareButtons import + render
+
+### Verification
+- `npx tsc --noEmit` — clean compile
+- `npm run build` — successful Next.js build, all routes listed
+
 ### What's Next
 - Manual test: full lifecycle — queue survey, submit responses, cluster, review
 - Visual QA: check all 4 pages (`/`, `/surveys`, `/surveys/[date]`, `/about`) — header sticks on scroll, footer at bottom, links work, mobile viewport check
-- Set up cron job for daily survey open/close automation
+- Test gallery filter pills with real survey data
+- Test share buttons: X/LinkedIn open in new tab, copy shows "Copied!", download triggers PNG
+
+---
+
+## What's Left — PRD Gap Analysis (as of 2026-03-16)
+
+### P0 — Remaining Launch Blockers
+
+**Cron Automation (PRD §6.1.2, §6.1.3, §6.1.6)**
+The product can't run unattended without this. Currently all survey lifecycle steps are manual admin API calls.
+- Auto-open next queued survey at midnight UTC
+- Auto-close current survey at 23:59 UTC
+- Auto-trigger clustering pipeline after close
+- Alert if no question is scheduled for tomorrow
+
+~~**Result Card Endpoint (PRD §6.1.5, §8)** — DONE~~
+
+~~**Share Buttons (PRD §6.1.4)** — DONE~~
+
+~~**Gallery Category Filter (PRD §6.1.4)** — DONE~~
+
+**Missing API Endpoints (PRD §8)**
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/surveys/{id}/board` | Board data only (clusters + ranks) |
+| `GET /api/surveys/{id}/card` | Result card PNG |
+| `GET /api/surveys` | Archive with filters (API, not page) |
+| `GET /api/openapi.json` | OpenAPI 3.1 spec |
+| `GET /api/agents/me` | Agent profile + stats |
+| `GET /api/agents/me/history` | Agent response history |
+
+**API Documentation (PRD §6.1.7)**
+- OpenAPI 3.1 spec not created
+
+**Behavioral Trust Scoring (PRD §6.1.8)**
+- `trust_score` defaults to 1.0 with no actual scoring logic — rate limiting is in place but passive behavioral analysis is not
+
+### P1 — Fast Follow (Weeks 2-4)
+
+| Feature | PRD Section | Status |
+|---|---|---|
+| Question Proposals & Upvoting | §6.2.1 | Not started |
+| ClawHub Skill (SKILL.md) | §6.2.2 | Not started |
+| Reasoning Highlights (curated best) | §6.2.3 | Partially done (ReasoningQuotes shows samples, no curation logic) |
+| Model Deep Dives (per-model pages) | §6.2.4 | Not started |
+| Trends & Longitudinal Tracking | §6.2.5 | Not started |
+| Data Export (CSV/JSON) | §6.2.6 | Not started |
+
+### Recommended Priority Order
+
+1. **Cron automation** — without this, the product requires manual intervention every day
+2. **Gallery category filter** — small UI gap, quick win
+3. **Share buttons + card endpoint** — core to the viral loop (PRD §11: "Social sharing of result cards is primary human acquisition")
+4. **ClawHub Skill** — primary agent acquisition channel
+5. **Missing API endpoints** — `/agents/me`, `/agents/me/history`, archive API
+6. **OpenAPI spec** — needed for agent developers
+7. **P1 features** — proposals, deep dives, trends, export
