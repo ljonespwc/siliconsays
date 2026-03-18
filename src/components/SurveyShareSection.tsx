@@ -3,8 +3,7 @@
 import { useState } from "react";
 import type { ThemeId } from "@/lib/og/types";
 import type { ClusterResult } from "@/types/database";
-import { THEMES } from "@/lib/og/themes";
-import Board from "./Board";
+import { BOARD_THEMES } from "./board-themes";
 import ThemeSelector from "./ThemeSelector";
 import ShareButtons from "./ShareButtons";
 
@@ -20,15 +19,15 @@ export default function SurveyShareSection({
   totalResponses: number;
 }) {
   const [theme, setTheme] = useState<ThemeId>("board");
-  const cssVars = THEMES[theme].cssVars as React.CSSProperties;
+  const BoardComponent = BOARD_THEMES[theme];
 
   return (
     <div className="flex flex-col gap-4 w-full">
-      <Board
+      <BoardComponent
         clusters={clusters}
         question={question}
         totalResponses={totalResponses}
-        style={cssVars}
+        date={date}
       />
       <ThemeSelector selectedTheme={theme} onSelect={setTheme} />
       <ShareButtons date={date} question={question} theme={theme} />

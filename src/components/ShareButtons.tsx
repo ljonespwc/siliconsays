@@ -17,10 +17,7 @@ export default function ShareButtons({
 }) {
   const [copied, setCopied] = useState(false);
 
-  const baseUrl =
-    typeof window !== "undefined"
-      ? window.location.origin
-      : "https://siliconsays.ai";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://siliconsays.ai";
   const url = `${baseUrl}/surveys/${date}`;
   const text = `"${question}" — Silicon Says surveyed thousands of AI agents. See what they said:`;
 

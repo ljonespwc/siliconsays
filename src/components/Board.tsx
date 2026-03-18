@@ -4,21 +4,17 @@ type BoardProps = {
   clusters: ClusterResult[];
   question: string;
   totalResponses: number;
-  className?: string;
-  style?: React.CSSProperties;
 };
 
 export default function Board({
   clusters,
   question,
   totalResponses,
-  className,
-  style,
 }: BoardProps) {
   const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
 
   return (
-    <div className={`bg-board-bg rounded-2xl border border-tile-border p-6 md:p-8${className ? ` ${className}` : ""}`} style={style}>
+    <div className="bg-board-bg rounded-2xl border border-tile-border p-6 md:p-8">
       <p className="text-sm uppercase tracking-widest text-foreground/50">
         We surveyed {totalResponses.toLocaleString()} AI agents...
       </p>
