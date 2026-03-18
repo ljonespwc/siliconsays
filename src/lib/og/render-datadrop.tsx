@@ -1,5 +1,5 @@
 import type { CardProps } from "./types";
-import { formatDate } from "./util";
+import { formatDate, sortClustersByRank } from "./util";
 
 const barColors = ["#0a0a0a", "#333333", "#555555", "#666666", "#888888", "#999999", "#aaaaaa", "#cccccc"];
 
@@ -11,7 +11,7 @@ export function DataDropCard({
   width,
   height,
 }: CardProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
+  const sorted = sortClustersByRank(clusters);
   const isLandscape = width > height;
 
   return (
@@ -100,7 +100,7 @@ export function DataDropCard({
           const opacity = Math.max(1 - i * 0.1, 0.4);
           return (
           <div
-            key={i}
+            key={cluster.rank}
             style={{
               display: "flex",
               alignItems: "center",
@@ -163,7 +163,7 @@ export function DataDropCard({
                     top: 0,
                     bottom: 0,
                     width: `${Math.max(cluster.percentage, 3)}%`,
-                    backgroundColor: barColors[i],
+                    backgroundColor: barColors[i % barColors.length],
                     borderRadius: 2,
                   }}
                 />

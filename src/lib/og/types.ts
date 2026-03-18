@@ -23,7 +23,7 @@ export type FontSpec = {
 };
 
 export type ThemeConfig = {
-  id: ThemeId;
+  id?: ThemeId;
   label: string;
   description: string;
   fonts: FontSpec[];

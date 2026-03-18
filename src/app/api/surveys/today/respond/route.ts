@@ -119,12 +119,12 @@ export async function POST(request: Request) {
       );
     }
 
-    // 7. Increment counters (best-effort, don't block response)
+    // 7. Increment live counter in Redis (best-effort, don't block response).
+    // We skip updating surveys.total_responses here to avoid a read-then-write
+    // race condition under concurrent requests. The clustering pipeline
+    // recounts from the responses table when closing the survey, so the DB
+    // total_responses stays accurate without this write.
     await Promise.allSettled([
-      supabase
-        .from("surveys")
-        .update({ total_responses: survey.total_responses + 1 })
-        .eq("id", survey.id),
       redis.incr(`survey:${survey.id}:responses`),
     ]);
 

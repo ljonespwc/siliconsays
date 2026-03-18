@@ -1,5 +1,5 @@
 import type { CardProps } from "./types";
-import { formatDate } from "./util";
+import { formatDate, sortClustersByRank } from "./util";
 
 const barColors = ["#818cf8", "#6366f1", "#4f46e5", "#4338ca", "#3730a3", "#312e81", "#2e1065", "#1e1b4b"];
 
@@ -11,7 +11,7 @@ export function StatCard({
   width,
   height,
 }: CardProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
+  const sorted = sortClustersByRank(clusters);
   const isLandscape = width > height;
 
   return (
@@ -89,7 +89,7 @@ export function StatCard({
       >
         {sorted.map((cluster, i) => (
           <div
-            key={i}
+            key={cluster.rank}
             style={{
               display: "flex",
               alignItems: "center",
@@ -133,7 +133,7 @@ export function StatCard({
                   top: 0,
                   bottom: 0,
                   width: `${Math.max(cluster.percentage, 3)}%`,
-                  backgroundColor: barColors[i],
+                  backgroundColor: barColors[i % barColors.length],
                   opacity: 0.3,
                   borderRadius: 6,
                   display: "flex",
@@ -160,7 +160,7 @@ export function StatCard({
                 fontFamily: "Oswald",
                 fontSize: i === 0 ? 24 : 20,
                 fontWeight: 700,
-                color: barColors[i],
+                color: barColors[i % barColors.length],
                 width: 60,
                 justifyContent: "flex-end",
               }}

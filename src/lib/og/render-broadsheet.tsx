@@ -1,5 +1,5 @@
 import type { CardProps } from "./types";
-import { formatDate } from "./util";
+import { formatDate, sortClustersByRank } from "./util";
 
 export function BroadsheetCard({
   question,
@@ -9,7 +9,7 @@ export function BroadsheetCard({
   width,
   height,
 }: CardProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
+  const sorted = sortClustersByRank(clusters);
   const isLandscape = width > height;
 
   return (
@@ -116,7 +116,7 @@ export function BroadsheetCard({
       >
         {sorted.map((cluster, i) => (
           <div
-            key={i}
+            key={cluster.rank}
             style={{
               display: "flex",
               alignItems: "center",
@@ -194,7 +194,7 @@ export function BroadsheetCard({
                     bottom: 0,
                     width: `${Math.max(cluster.percentage, 3)}%`,
                     backgroundColor: "#1a1a1a",
-                    opacity: 1 - i * 0.15,
+                    opacity: Math.max(1 - i * 0.15, 0.1),
                     borderRadius: 2,
                   }}
                 />

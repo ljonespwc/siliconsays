@@ -135,3 +135,6 @@ export type SampleResponse = {
   reasoning_text: string;
   model: string;
 };
+
+export type Agent = Database["public"]["Tables"]["agents"]["Row"];
+export type Survey = Database["public"]["Tables"]["surveys"]["Row"];

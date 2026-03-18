@@ -1,5 +1,5 @@
 import type { CardProps } from "./types";
-import { formatDate } from "./util";
+import { formatDate, sortClustersByRank } from "./util";
 
 export function BoardCard({
   question,
@@ -9,7 +9,7 @@ export function BoardCard({
   width,
   height,
 }: CardProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
+  const sorted = sortClustersByRank(clusters);
   const isLandscape = width > height;
   const questionSize = isLandscape ? 32 : 36;
 
@@ -80,7 +80,7 @@ export function BoardCard({
       >
         {sorted.map((cluster, i) => (
           <div
-            key={i}
+            key={cluster.rank}
             style={{
               display: "flex",
               alignItems: "center",
@@ -130,7 +130,7 @@ export function BoardCard({
                   bottom: 0,
                   width: `${Math.max(cluster.percentage, 3)}%`,
                   backgroundColor: "#3b82f6",
-                  opacity: i === 0 ? 0.9 : 0.6,
+                  opacity: Math.max(0.9 - i * 0.08, 0.3),
                   borderRadius: 8,
                   display: "flex",
                 }}

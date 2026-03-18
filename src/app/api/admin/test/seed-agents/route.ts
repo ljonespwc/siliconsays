@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateApiKey } from "@/lib/api-keys";
 import { createServiceClient } from "@/lib/supabase";
+import { validateAdminSecret } from "@/lib/auth";
 
 /**
  * POST /api/admin/test/seed-agents
@@ -20,9 +21,8 @@ import { createServiceClient } from "@/lib/supabase";
  * purge test agents without touching real ones.
  */
 export async function POST(request: NextRequest) {
-  // --- Admin auth (same pattern as /api/admin/cluster) ---
-  const adminSecret = request.headers.get("x-admin-secret");
-  if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET) {
+  // --- Admin auth ---
+  if (!validateAdminSecret(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
   if (error || !data) {
     console.error("Bulk agent insert failed:", error);
     return NextResponse.json(
-      { error: "Failed to insert agents", detail: error?.message },
+      { error: "Failed to insert agents", details: error?.message },
       { status: 500 },
     );
   }

@@ -1,19 +1,13 @@
 import type { BoardThemeProps } from "./index";
+import { formatBoardDateWithWeekday, sortClustersByRank } from "./formatters";
 
 const toRoman = (n: number) =>
   ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][n - 1] ?? String(n);
 
 export default function BoardBroadsheet({ clusters, question, totalResponses, date }: BoardThemeProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
+  const sorted = sortClustersByRank(clusters);
 
-  const formattedDate = date
-    ? new Date(date + "T00:00:00").toLocaleDateString("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
-    : undefined;
+  const formattedDate = formatBoardDateWithWeekday(date);
 
   return (
     <div

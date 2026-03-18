@@ -1,18 +1,27 @@
 import type { BoardThemeProps } from "./index";
+import { formatBoardDate, sortClustersByRank } from "./formatters";
 
 const barColors = ["#818cf8", "#6366f1", "#4f46e5", "#4338ca", "#3730a3", "#312e81", "#2e1065", "#1e1b4b"];
 
-export default function BoardStatCard({ clusters, question, totalResponses, date }: BoardThemeProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
-  const maxPct = sorted[0]?.percentage ?? 1;
+const footerValueStyle = {
+  fontFamily: "var(--font-oswald), 'Oswald', sans-serif",
+  fontSize: "1rem",
+  fontWeight: 600,
+  color: "#4a4a6a",
+} as const;
 
-  const formattedDate = date
-    ? new Date(date + "T00:00:00").toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
-    : undefined;
+const footerLabelStyle = {
+  fontSize: "0.5rem",
+  letterSpacing: 2,
+  textTransform: "uppercase" as const,
+  color: "#2a2a4a",
+  marginTop: 1,
+};
+
+export default function BoardStatCard({ clusters, question, totalResponses, date }: BoardThemeProps) {
+  const sorted = sortClustersByRank(clusters);
+  const maxPct = sorted[0]?.percentage ?? 1;
+  const formattedDate = formatBoardDate(date);
 
   return (
     <div
@@ -137,7 +146,7 @@ export default function BoardStatCard({ clusters, question, totalResponses, date
                       height: 3,
                       borderRadius: 2,
                       width: `${barWidth}%`,
-                      background: barColors[i],
+                      background: barColors[i % barColors.length],
                     }}
                   />
                 </div>
@@ -186,48 +195,18 @@ export default function BoardStatCard({ clusters, question, totalResponses, date
         }}
       >
         <div style={{ textAlign: "center" }}>
-          <div
-            style={{
-              fontFamily: "var(--font-oswald), 'Oswald', sans-serif",
-              fontSize: "1rem",
-              fontWeight: 600,
-              color: "#4a4a6a",
-            }}
-          >
+          <div style={footerValueStyle}>
             {totalResponses}
           </div>
-          <div
-            style={{
-              fontSize: "0.5rem",
-              letterSpacing: 2,
-              textTransform: "uppercase",
-              color: "#2a2a4a",
-              marginTop: 1,
-            }}
-          >
+          <div style={footerLabelStyle}>
             Agents
           </div>
         </div>
         <div style={{ textAlign: "center" }}>
-          <div
-            style={{
-              fontFamily: "var(--font-oswald), 'Oswald', sans-serif",
-              fontSize: "1rem",
-              fontWeight: 600,
-              color: "#4a4a6a",
-            }}
-          >
+          <div style={footerValueStyle}>
             {sorted.length}
           </div>
-          <div
-            style={{
-              fontSize: "0.5rem",
-              letterSpacing: 2,
-              textTransform: "uppercase",
-              color: "#2a2a4a",
-              marginTop: 1,
-            }}
-          >
+          <div style={footerLabelStyle}>
             Clusters
           </div>
         </div>

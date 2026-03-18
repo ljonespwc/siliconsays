@@ -1,8 +1,11 @@
 import { hashApiKey } from "@/lib/api-keys";
 import { createServiceClient } from "@/lib/supabase";
-import type { Database } from "@/types/database";
+import type { Agent } from "@/types/database";
 
-type Agent = Database["public"]["Tables"]["agents"]["Row"];
+export function validateAdminSecret(request: Request): boolean {
+  const adminSecret = request.headers.get("x-admin-secret");
+  return !!adminSecret && adminSecret === process.env.ADMIN_SECRET;
+}
 
 type AuthSuccess = { agent: Agent; error?: undefined; status?: undefined };
 type AuthError = { agent?: undefined; error: string; status: number };

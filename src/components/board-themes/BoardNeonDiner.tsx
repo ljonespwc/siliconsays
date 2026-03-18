@@ -1,4 +1,5 @@
 import type { BoardThemeProps } from "./index";
+import { formatBoardDate, sortClustersByRank } from "./formatters";
 
 const dotColors = ["#ff2d78", "#ffb800", "#00e5ff", "#a855f7", "#22c55e", "#f97316", "#06b6d4", "#e879f9"];
 
@@ -14,15 +15,8 @@ const pctShadows = [
 ];
 
 export default function BoardNeonDiner({ clusters, question, totalResponses, date }: BoardThemeProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
-
-  const formattedDate = date
-    ? new Date(date + "T00:00:00").toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
-    : undefined;
+  const sorted = sortClustersByRank(clusters);
+  const formattedDate = formatBoardDate(date);
 
   return (
     <div
@@ -117,8 +111,8 @@ export default function BoardNeonDiner({ clusters, question, totalResponses, dat
                 height: 10,
                 borderRadius: "50%",
                 flexShrink: 0,
-                background: dotColors[i],
-                boxShadow: `0 0 8px ${dotColors[i]}`,
+                background: dotColors[i % dotColors.length],
+                boxShadow: `0 0 8px ${dotColors[i % dotColors.length]}`,
               }}
             />
 
@@ -140,8 +134,8 @@ export default function BoardNeonDiner({ clusters, question, totalResponses, dat
                 fontFamily: "var(--font-anton), 'Anton', sans-serif",
                 fontSize: "1.3rem",
                 letterSpacing: 1,
-                color: dotColors[i],
-                textShadow: pctShadows[i],
+                color: dotColors[i % dotColors.length],
+                textShadow: pctShadows[i % pctShadows.length],
               }}
             >
               {cluster.percentage}%

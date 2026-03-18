@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase";
 import { redis } from "@/lib/redis";
+import { validateAdminSecret } from "@/lib/auth";
 
 /**
  * POST /api/admin/test/reset
@@ -28,8 +29,7 @@ import { redis } from "@/lib/redis";
  */
 export async function POST(request: NextRequest) {
   // --- Admin auth ---
-  const adminSecret = request.headers.get("x-admin-secret");
-  if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET) {
+  if (!validateAdminSecret(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
   if (respErr) {
     console.error("Failed to delete responses:", respErr);
     return NextResponse.json(
-      { error: "Failed to delete responses", detail: respErr.message },
+      { error: "Failed to delete responses", details: respErr.message },
       { status: 500 },
     );
   }
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
   if (clusterErr) {
     console.error("Failed to delete clusters:", clusterErr);
     return NextResponse.json(
-      { error: "Failed to delete clusters", detail: clusterErr.message },
+      { error: "Failed to delete clusters", details: clusterErr.message },
       { status: 500 },
     );
   }
@@ -120,7 +120,7 @@ export async function POST(request: NextRequest) {
   if (updateErr) {
     console.error("Failed to reset survey:", updateErr);
     return NextResponse.json(
-      { error: "Failed to reset survey", detail: updateErr.message },
+      { error: "Failed to reset survey", details: updateErr.message },
       { status: 500 },
     );
   }

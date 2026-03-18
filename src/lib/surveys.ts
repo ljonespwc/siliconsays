@@ -1,8 +1,6 @@
 import { createServiceClient } from "@/lib/supabase";
 import { redis } from "@/lib/redis";
-import type { Database } from "@/types/database";
-
-type Survey = Database["public"]["Tables"]["surveys"]["Row"];
+import type { Survey } from "@/types/database";
 
 type SurveySuccess = { survey: Survey; error?: undefined };
 type SurveyError = { survey?: undefined; error: string };
@@ -12,20 +10,27 @@ type SurveyResult = SurveySuccess | SurveyError;
  * Fetch today's open survey.
  * Filters by status = 'open' and opened_at within today's UTC date range.
  */
-export async function getTodaySurvey(): Promise<SurveyResult> {
-  const supabase = createServiceClient();
-
+/**
+ * Returns the UTC date range for today as ISO strings.
+ */
+function getUTCDateRange(): { start: string; end: string } {
   const todayStart = new Date();
   todayStart.setUTCHours(0, 0, 0, 0);
   const todayEnd = new Date();
   todayEnd.setUTCHours(23, 59, 59, 999);
+  return { start: todayStart.toISOString(), end: todayEnd.toISOString() };
+}
+
+export async function getTodaySurvey(): Promise<SurveyResult> {
+  const supabase = createServiceClient();
+  const { start, end } = getUTCDateRange();
 
   const { data, error } = await supabase
     .from("surveys")
     .select("*")
     .eq("status", "open")
-    .gte("opened_at", todayStart.toISOString())
-    .lte("opened_at", todayEnd.toISOString())
+    .gte("opened_at", start)
+    .lte("opened_at", end)
     .single();
 
   if (error || !data) {
@@ -61,17 +66,13 @@ export async function getSurveyByDate(date: string): Promise<SurveyResult> {
  */
 export async function getTodaySurveyAnyStatus(): Promise<SurveyResult> {
   const supabase = createServiceClient();
-
-  const todayStart = new Date();
-  todayStart.setUTCHours(0, 0, 0, 0);
-  const todayEnd = new Date();
-  todayEnd.setUTCHours(23, 59, 59, 999);
+  const { start, end } = getUTCDateRange();
 
   const { data, error } = await supabase
     .from("surveys")
     .select("*")
-    .gte("opened_at", todayStart.toISOString())
-    .lte("opened_at", todayEnd.toISOString())
+    .gte("opened_at", start)
+    .lte("opened_at", end)
     .order("closed_at", { ascending: false, nullsFirst: false })
     .limit(1)
     .single();

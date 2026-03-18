@@ -1,4 +1,4 @@
-import { cosineSimilarity } from "./kmeans";
+import { cosineSimilarity, normalizeCentroid } from "./kmeans";
 
 export type MergeResult = {
   assignments: number[];
@@ -63,16 +63,7 @@ export function mergeSimilarClusters(
           currentCentroids[bestI][d] = (oldI[d] + oldJ[d]) / 2;
         }
         // Normalize
-        let norm = 0;
-        for (let d = 0; d < dims; d++) {
-          norm += currentCentroids[bestI][d] * currentCentroids[bestI][d];
-        }
-        norm = Math.sqrt(norm);
-        if (norm > 0) {
-          for (let d = 0; d < dims; d++) {
-            currentCentroids[bestI][d] /= norm;
-          }
-        }
+        currentCentroids[bestI] = normalizeCentroid(currentCentroids[bestI]);
       }
     }
   }

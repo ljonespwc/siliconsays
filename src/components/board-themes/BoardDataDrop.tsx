@@ -1,17 +1,13 @@
 import type { BoardThemeProps } from "./index";
+import { formatBoardDateShort, sortClustersByRank } from "./formatters";
 
 const barColors = ["#0a0a0a", "#333", "#555", "#777", "#999", "#aaa", "#bbb", "#ccc"];
 
 export default function BoardDataDrop({ clusters, question, totalResponses, date }: BoardThemeProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
+  const sorted = sortClustersByRank(clusters);
   const maxPct = sorted[0]?.percentage ?? 1;
 
-  const shortDate = date
-    ? new Date(date + "T00:00:00").toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-      })
-    : undefined;
+  const shortDate = formatBoardDateShort(date);
 
   return (
     <div
@@ -123,7 +119,7 @@ export default function BoardDataDrop({ clusters, question, totalResponses, date
                     height: "100%",
                     borderRadius: 2,
                     width: `${barWidth}%`,
-                    background: barColors[i],
+                    background: barColors[i % barColors.length],
                   }}
                 />
               </div>

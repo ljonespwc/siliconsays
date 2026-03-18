@@ -20,7 +20,6 @@ const JETBRAINS_MONO_BOLD_URL =
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
   board: {
-    id: "board",
     label: "The Board",
     description: "Deep blue gradient with gold accents",
     fonts: [
@@ -39,7 +38,6 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     render: BoardCard,
   },
   broadsheet: {
-    id: "broadsheet",
     label: "The Broadsheet",
     description: "Cream newspaper editorial style",
     fonts: [
@@ -59,7 +57,6 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     render: BroadsheetCard,
   },
   datadrop: {
-    id: "datadrop",
     label: "The Data Drop",
     description: "Clean white minimal with monochrome bars",
     fonts: [{ name: "Inter", weight: 700, url: INTER_BOLD_URL }],
@@ -75,7 +72,6 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     render: DataDropCard,
   },
   statcard: {
-    id: "statcard",
     label: "The Stat Card",
     description: "Dark dashboard with purple accents",
     fonts: [
@@ -95,7 +91,6 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     render: StatCard,
   },
   neondiner: {
-    id: "neondiner",
     label: "The Neon Diner",
     description: "Retro neon colors on dark background",
     fonts: [

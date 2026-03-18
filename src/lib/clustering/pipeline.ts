@@ -6,6 +6,16 @@ import { mergeSimilarClusters } from "./merge";
 import { labelClusters } from "./labeler";
 import type { ClusterResult, SampleResponse } from "@/types/database";
 
+// Pipeline constants
+const MAX_CLUSTERS = 8;
+const RESPONSES_PER_CLUSTER = 20;
+const MERGE_SIMILARITY_THRESHOLD = 0.93;
+const MIN_CLUSTER_FRACTION = 0.03;
+const CONSENSUS_THRESHOLD = 0.8;
+const MAX_KMEANS_ITERATIONS = 50;
+const MAX_LABEL_SAMPLES = 10;
+const MAX_SAMPLE_RESPONSES = 5;
+
 export type PipelineResult = {
   surveyId: string;
   totalResponses: number;
@@ -41,7 +51,7 @@ export async function runClusteringPipeline(
 
   // 3. Embed answer_text for responses without embeddings
   const needsEmbedding = responses.filter((r) => !r.embedding);
-  let embeddingMap = new Map<string, number[]>();
+  const embeddingMap = new Map<string, number[]>();
 
   if (needsEmbedding.length > 0) {
     const texts = needsEmbedding.map((r) => r.answer_text);
@@ -51,16 +61,19 @@ export async function runClusteringPipeline(
       embeddingMap.set(needsEmbedding[i].id, embeddings[i]);
     }
 
-    // 4. Store embeddings back to responses table via RPC
-    for (const [id, embedding] of embeddingMap) {
-      const { error: rpcError } = await supabase.rpc("update_response_embedding", {
-        p_id: id,
-        p_embedding: `[${embedding.join(",")}]`,
-      });
-      if (rpcError) {
-        console.error(`Failed to store embedding for ${id}:`, rpcError.message);
-      }
-    }
+    // 4. Store embeddings back to responses table via RPC (concurrently)
+    const rpcResults = await Promise.all(
+      [...embeddingMap].map(([id, embedding]) =>
+        supabase.rpc("update_response_embedding", {
+          p_id: id,
+          p_embedding: `[${embedding.join(",")}]`,
+        }).then(({ error: rpcError }) => {
+          if (rpcError) {
+            console.error(`Failed to store embedding for ${id}:`, rpcError.message);
+          }
+        })
+      )
+    );
   }
 
   // Build full vector array (from new embeddings + already stored ones)
@@ -71,19 +84,19 @@ export async function runClusteringPipeline(
   });
 
   // 5. Run k-means (seeded by surveyId for deterministic results)
-  const k = Math.min(8, Math.ceil(totalResponses / 20));
-  const kmeansResult = kMeansCosine(vectors, Math.max(k, 2), 50, surveyId);
+  const k = Math.min(MAX_CLUSTERS, Math.ceil(totalResponses / RESPONSES_PER_CLUSTER));
+  const kmeansResult = kMeansCosine(vectors, Math.max(k, 2), MAX_KMEANS_ITERATIONS, surveyId);
 
   // 6. Merge similar clusters (0.93 threshold — only merge near-duplicates,
   // preserving distinct-but-related clusters for a richer board)
   const merged = mergeSimilarClusters(
     kmeansResult.centroids,
     kmeansResult.assignments,
-    0.93,
+    MERGE_SIMILARITY_THRESHOLD,
   );
 
   // 7. Filter: clusters with ≥3% kept; rest → "Other"
-  const minSize = Math.max(1, Math.floor(totalResponses * 0.03));
+  const minSize = Math.max(1, Math.floor(totalResponses * MIN_CLUSTER_FRACTION));
   let otherClusterId = -1;
   const keptClusters: number[] = [];
 
@@ -113,7 +126,7 @@ export async function runClusteringPipeline(
   const finalSizes = new Array<number>(finalClusterCount).fill(0);
   for (const a of finalAssignments) finalSizes[a]++;
 
-  const consensus = finalSizes.some((s) => s / totalResponses > 0.8);
+  const consensus = finalSizes.some((s) => s / totalResponses > CONSENSUS_THRESHOLD);
 
   // 9. Build cluster data for labeling
   type ClusterData = {
@@ -129,7 +142,7 @@ export async function runClusteringPipeline(
 
   // Label clusters via LLM (use up to 10 samples per cluster)
   const clusterSamples = clusterData.map((cd) => ({
-    samples: cd.responses.slice(0, 10).map((r) => r.answer_text),
+    samples: cd.responses.slice(0, MAX_LABEL_SAMPLES).map((r) => r.answer_text),
   }));
 
   // For the "Other" bucket, use a generic label
@@ -161,7 +174,7 @@ export async function runClusteringPipeline(
     const models = [...byModel.keys()];
     let modelIdx = 0;
 
-    while (samples.length < 5 && modelIdx < models.length * 5) {
+    while (samples.length < MAX_SAMPLE_RESPONSES && modelIdx < models.length * MAX_SAMPLE_RESPONSES) {
       const model = models[modelIdx % models.length];
       const pool = byModel.get(model)!;
       const picked = samples.filter((s) => s.model === model).length;
@@ -176,7 +189,7 @@ export async function runClusteringPipeline(
       modelIdx++;
     }
 
-    return samples.slice(0, 5);
+    return samples.slice(0, MAX_SAMPLE_RESPONSES);
   });
 
   // Sort clusters by size descending (but keep "Other" last)
@@ -193,6 +206,8 @@ export async function runClusteringPipeline(
   // Delete existing clusters for this survey (for retries)
   await supabase.from("clusters").delete().eq("survey_id", surveyId);
 
+  const clusterRows: (ClusterResult & { survey_id: string })[] = [];
+
   for (let rank = 0; rank < clusterIndices.length; rank++) {
     const ci = clusterIndices[rank];
     const clusterResult: ClusterResult = {
@@ -205,30 +220,28 @@ export async function runClusteringPipeline(
       model_breakdown: modelBreakdowns[ci],
     };
     clustersJson.push(clusterResult);
-
-    // Write to clusters table
-    await supabase.from("clusters").insert({
-      survey_id: surveyId,
-      label: clusterResult.label,
-      description: clusterResult.description,
-      response_count: clusterResult.response_count,
-      percentage: clusterResult.percentage,
-      rank: clusterResult.rank,
-      sample_responses: clusterResult.sample_responses,
-      model_breakdown: clusterResult.model_breakdown,
-    });
+    clusterRows.push({ ...clusterResult, survey_id: surveyId });
   }
+
+  // Write all clusters in a single insert
+  await supabase.from("clusters").insert(clusterRows);
 
   // 13. Update responses.cluster_id — map from finalAssignment index to rank
   const assignmentToRank = new Map<number, number>();
   clusterIndices.forEach((ci, rank) => assignmentToRank.set(ci, rank + 1));
 
+  const responsesByRank = new Map<number, string[]>();
   for (let i = 0; i < responses.length; i++) {
     const rank = assignmentToRank.get(finalAssignments[i])!;
+    if (!responsesByRank.has(rank)) responsesByRank.set(rank, []);
+    responsesByRank.get(rank)!.push(responses[i].id);
+  }
+
+  for (const [rank, ids] of responsesByRank) {
     await supabase
       .from("responses")
       .update({ cluster_id: rank })
-      .eq("id", responses[i].id);
+      .in("id", ids);
   }
 
   // 14. Compute overall model breakdown

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSurveyByDate, getLiveResponseCount } from "@/lib/surveys";
+import { isValidDate, formatDateLong } from "@/lib/date";
 import BoardTileHidden from "@/components/BoardTileHidden";
 import ModelBreakdown from "@/components/ModelBreakdown";
 import ReasoningQuotes from "@/components/ReasoningQuotes";
@@ -11,21 +12,6 @@ export const revalidate = 60;
 type Props = {
   params: Promise<{ date: string }>;
 };
-
-function isValidDate(date: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date);
-}
-
-function formatDate(dateStr: string): string {
-  const [year, month, day] = dateStr.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { date } = await params;
@@ -87,7 +73,7 @@ export default async function SurveyPage({ params }: Props) {
     <div className="flex flex-col items-center bg-background px-4 py-12">
       <main className="flex w-full max-w-2xl flex-col items-center gap-8">
         <p className="text-sm text-foreground/40">
-          {formatDate(date)}
+          {formatDateLong(date)}
         </p>
 
         {survey.status === "closed" && survey.clusters_json ? (

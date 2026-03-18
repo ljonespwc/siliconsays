@@ -1,5 +1,5 @@
 import type { CardProps } from "./types";
-import { formatDate } from "./util";
+import { formatDate, sortClustersByRank } from "./util";
 
 const neonColors = ["#ff2d78", "#ffb800", "#00e5ff", "#a855f7", "#22c55e", "#f97316", "#06b6d4", "#e879f9"];
 
@@ -11,7 +11,7 @@ export function NeonDinerCard({
   width,
   height,
 }: CardProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
+  const sorted = sortClustersByRank(clusters);
   const isLandscape = width > height;
 
   return (
@@ -88,7 +88,7 @@ export function NeonDinerCard({
       >
         {sorted.map((cluster, i) => (
           <div
-            key={i}
+            key={cluster.rank}
             style={{
               display: "flex",
               alignItems: "center",
@@ -103,7 +103,7 @@ export function NeonDinerCard({
                 width: 12,
                 height: 12,
                 borderRadius: 6,
-                backgroundColor: neonColors[i],
+                backgroundColor: neonColors[i % neonColors.length],
               }}
             />
 
@@ -127,7 +127,7 @@ export function NeonDinerCard({
                 fontFamily: "Anton",
                 fontSize: i === 0 ? 26 : 22,
                 fontWeight: 400,
-                color: neonColors[i],
+                color: neonColors[i % neonColors.length],
               }}
             >
               {cluster.percentage}%

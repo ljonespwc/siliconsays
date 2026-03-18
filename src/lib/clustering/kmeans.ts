@@ -7,7 +7,7 @@ export function cosineSimilarity(a: number[], b: number[]): number {
     normA += a[i] * a[i];
     normB += b[i] * b[i];
   }
-  const denom = Math.sqrt(normA) * Math.sqrt(normB);
+  const denom = Math.sqrt(normA * normB);
   return denom === 0 ? 0 : dot / denom;
 }
 
@@ -80,7 +80,7 @@ function initCentroids(
   return centroids;
 }
 
-function normalizeCentroid(centroid: number[]): number[] {
+export function normalizeCentroid(centroid: number[]): number[] {
   let norm = 0;
   for (let i = 0; i < centroid.length; i++) {
     norm += centroid[i] * centroid[i];

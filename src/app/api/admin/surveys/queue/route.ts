@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase";
+import { validateAdminSecret } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   // Validate admin secret
-  const adminSecret = request.headers.get("x-admin-secret");
-  if (!adminSecret || adminSecret !== process.env.ADMIN_SECRET) {
+  if (!validateAdminSecret(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
