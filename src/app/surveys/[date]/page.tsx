@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSurveyByDate, getLiveResponseCount } from "@/lib/surveys";
-import Board from "@/components/Board";
 import BoardTileHidden from "@/components/BoardTileHidden";
 import ModelBreakdown from "@/components/ModelBreakdown";
 import ReasoningQuotes from "@/components/ReasoningQuotes";
@@ -93,12 +92,12 @@ export default async function SurveyPage({ params }: Props) {
 
         {survey.status === "closed" && survey.clusters_json ? (
           <div className="flex w-full flex-col gap-8">
-            <Board
-              clusters={survey.clusters_json}
+            <SurveyShareSection
+              date={date}
               question={survey.question}
+              clusters={survey.clusters_json}
               totalResponses={survey.total_responses}
             />
-            <SurveyShareSection date={date} question={survey.question} />
             <ModelBreakdown clusters={survey.clusters_json} />
             <ReasoningQuotes clusters={survey.clusters_json} />
           </div>

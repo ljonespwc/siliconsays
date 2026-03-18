@@ -1,79 +1,48 @@
 "use client";
 
-import { useState } from "react";
 import type { ThemeId } from "@/lib/og/types";
 import { THEMES, THEME_IDS } from "@/lib/og/themes";
 
 export default function ThemeSelector({
-  date,
   selectedTheme,
   onSelect,
 }: {
-  date: string;
   selectedTheme: ThemeId;
   onSelect: (id: ThemeId) => void;
 }) {
   return (
-    <div className="flex gap-3 overflow-x-auto pb-2 justify-center flex-wrap">
-      {THEME_IDS.map((id) => (
-        <ThemePreview
-          key={id}
-          id={id}
-          date={date}
-          isSelected={id === selectedTheme}
-          onSelect={onSelect}
-        />
-      ))}
+    <div className="flex gap-2 overflow-x-auto pb-2 justify-center flex-wrap">
+      {THEME_IDS.map((id) => {
+        const theme = THEMES[id];
+        const vars = theme.cssVars;
+        const isSelected = id === selectedTheme;
+
+        return (
+          <button
+            key={id}
+            onClick={() => onSelect(id)}
+            className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer ${
+              isSelected
+                ? "ring-2 ring-accent bg-tile-bg text-foreground"
+                : "border border-tile-border text-foreground/60 hover:text-foreground hover:border-foreground/30"
+            }`}
+            aria-label={`Select ${theme.label} theme`}
+          >
+            <span className="flex gap-0.5">
+              {[vars["--board-bg"], vars["--accent"], vars["--foreground"]].map(
+                (color, i) => (
+                  <span
+                    key={i}
+                    className="inline-block h-3 w-3 rounded-full border border-white/10"
+                    style={{ backgroundColor: color }}
+                  />
+                ),
+              )}
+            </span>
+            <span>{theme.label}</span>
+          </button>
+        );
+      })}
     </div>
-  );
-}
-
-function ThemePreview({
-  id,
-  date,
-  isSelected,
-  onSelect,
-}: {
-  id: ThemeId;
-  date: string;
-  isSelected: boolean;
-  onSelect: (id: ThemeId) => void;
-}) {
-  const [loaded, setLoaded] = useState(false);
-  const theme = THEMES[id];
-
-  return (
-    <button
-      onClick={() => onSelect(id)}
-      className={`relative flex-shrink-0 rounded-lg overflow-hidden transition-all duration-200 cursor-pointer ${
-        isSelected
-          ? "ring-2 ring-accent scale-[1.03]"
-          : "border border-tile-border opacity-70 hover:opacity-100"
-      }`}
-      style={{ width: 240, height: 126 }}
-      aria-label={`Select ${theme.label} theme`}
-    >
-      {/* Skeleton */}
-      {!loaded && (
-        <div className="absolute inset-0 bg-board-bg animate-pulse" />
-      )}
-
-      {/* Thumbnail */}
-      <img
-        src={`/api/surveys/${date}/card?size=landscape&theme=${id}`}
-        alt={theme.label}
-        width={240}
-        height={126}
-        onLoad={() => setLoaded(true)}
-        className={`w-full h-full object-cover transition-opacity duration-300 ${
-          loaded ? "opacity-100" : "opacity-0"
-        }`}
-      />
-
-      {/* Label overlay */}
-      <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-2 py-1">
-        <span className="text-xs font-medium text-white">{theme.label}</span>
-      </div>
-    </button>
   );
 }

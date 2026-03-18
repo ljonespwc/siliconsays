@@ -27,5 +27,6 @@ export type ThemeConfig = {
   label: string;
   description: string;
   fonts: FontSpec[];
+  cssVars: Record<string, string>;
   render: (props: CardProps) => React.ReactElement;
 };
