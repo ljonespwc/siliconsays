@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 import { getSurveyByDate, getLiveResponseCount } from "@/lib/surveys";
 import { isValidDate, formatDateLong } from "@/lib/date";
 import BoardTileHidden from "@/components/BoardTileHidden";
-import ModelBreakdown from "@/components/ModelBreakdown";
-import ReasoningQuotes from "@/components/ReasoningQuotes";
 import SurveyShareSection from "@/components/SurveyShareSection";
 
 export const revalidate = 60;
@@ -84,8 +82,6 @@ export default async function SurveyPage({ params }: Props) {
               clusters={survey.clusters_json}
               totalResponses={survey.total_responses}
             />
-            <ModelBreakdown clusters={survey.clusters_json} />
-            <ReasoningQuotes clusters={survey.clusters_json} />
           </div>
         ) : survey.status === "open" || survey.status === "clustering" ? (
           <OpenSurveyTeaser

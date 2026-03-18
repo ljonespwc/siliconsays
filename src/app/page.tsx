@@ -1,7 +1,5 @@
 import { getTodaySurveyAnyStatus, getLiveResponseCount } from "@/lib/surveys";
 import BoardTileHidden from "@/components/BoardTileHidden";
-import ModelBreakdown from "@/components/ModelBreakdown";
-import ReasoningQuotes from "@/components/ReasoningQuotes";
 import SurveyShareSection from "@/components/SurveyShareSection";
 
 export const revalidate = 30;
@@ -12,10 +10,6 @@ export default async function Home() {
   return (
     <div className="flex flex-col items-center bg-background px-4 py-12">
       <main className="flex w-full max-w-2xl flex-col items-center gap-8">
-        <h1 className="text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl">
-          Silicon Says
-        </h1>
-
         {result.survey ? (
           <SurveyContent survey={result.survey} />
         ) : (
@@ -76,8 +70,6 @@ async function SurveyContent({
           clusters={survey.clusters_json}
           totalResponses={survey.total_responses}
         />
-        <ModelBreakdown clusters={survey.clusters_json} />
-        <ReasoningQuotes clusters={survey.clusters_json} />
       </div>
     );
   }
