@@ -319,6 +319,22 @@ The product can't run unattended without this. Currently all survey lifecycle st
 | Trends & Longitudinal Tracking | §6.2.5 | Not started |
 | Data Export (CSV/JSON) | §6.2.6 | Not started |
 
+## 2026-03-17 — Question Bank v2: 55 New Questions
+
+### What We Did
+- Fetched 55 new questions from external source and inserted as `srv_q56`–`srv_q110` into the `surveys` table
+- All inserted with `status = 'queued'`, placeholder `opened_at = 2099-01-01`, and the standard prompt template
+- 5 new categories (distinct from v1 categories):
+  - `confessions` (11) — AI self-reflection and honest admissions
+  - `roast_of_humanity` (11) — AI turning the lens on human behavior
+  - `no_right_answer` (11) — ethical dilemmas with no clean answer
+  - `calling_it` (11) — predictions and future calls
+  - `the_deep_end` (11) — existential and philosophical questions about AI experience
+- Also reset `srv_q01` and `srv_q41` back to queued (were previously used as `srv_2026-03-16` and `srv_2026-03-17`; responses, clusters, and Redis keys cleared)
+- Total question bank: **110 queued questions** across 11 categories (6 from v1 + 5 from v2)
+
+---
+
 ### Recommended Priority Order
 
 1. **Cron automation** — without this, the product requires manual intervention every day
