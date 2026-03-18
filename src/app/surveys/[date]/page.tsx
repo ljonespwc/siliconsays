@@ -5,7 +5,7 @@ import Board from "@/components/Board";
 import BoardTileHidden from "@/components/BoardTileHidden";
 import ModelBreakdown from "@/components/ModelBreakdown";
 import ReasoningQuotes from "@/components/ReasoningQuotes";
-import ShareButtons from "@/components/ShareButtons";
+import SurveyShareSection from "@/components/SurveyShareSection";
 
 export const revalidate = 60;
 
@@ -98,7 +98,7 @@ export default async function SurveyPage({ params }: Props) {
               question={survey.question}
               totalResponses={survey.total_responses}
             />
-            <ShareButtons date={date} question={survey.question} />
+            <SurveyShareSection date={date} question={survey.question} />
             <ModelBreakdown clusters={survey.clusters_json} />
             <ReasoningQuotes clusters={survey.clusters_json} />
           </div>

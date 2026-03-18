@@ -1,12 +1,10 @@
 import { ImageResponse } from "next/og";
 import { getSurveyByDate } from "@/lib/surveys";
 import type { ClusterResult } from "@/types/database";
-import {
-  SIZE,
-  loadInterBold,
-  FallbackCard,
-  BoardCard,
-} from "@/lib/og-render";
+import { SIZE, FallbackCard } from "@/lib/og-render";
+import { THEMES, DEFAULT_THEME, THEME_IDS } from "@/lib/og/themes";
+import { loadFontsForTheme } from "@/lib/og/fonts";
+import type { ThemeId } from "@/lib/og/types";
 
 export const runtime = "edge";
 
@@ -19,14 +17,20 @@ export async function GET(
   const sizeParam = url.searchParams.get("size") ?? "square";
   const size = sizeParam === "landscape" ? SIZE.landscape : SIZE.square;
 
-  const fontData = await loadInterBold();
+  const themeParam = url.searchParams.get("theme") ?? DEFAULT_THEME;
+  const themeId: ThemeId = THEME_IDS.includes(themeParam as ThemeId)
+    ? (themeParam as ThemeId)
+    : DEFAULT_THEME;
+  const theme = THEMES[themeId];
+
+  const fonts = await loadFontsForTheme(theme.fonts);
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return new ImageResponse(
       <FallbackCard width={size.width} height={size.height} />,
       {
         ...size,
-        fonts: [{ name: "Inter", data: fontData, weight: 700 }],
+        fonts,
         headers: {
           "Cache-Control": "public, max-age=86400, s-maxage=86400",
         },
@@ -41,7 +45,7 @@ export async function GET(
       <FallbackCard width={size.width} height={size.height} />,
       {
         ...size,
-        fonts: [{ name: "Inter", data: fontData, weight: 700 }],
+        fonts,
         headers: {
           "Cache-Control": "public, max-age=86400, s-maxage=86400",
         },
@@ -53,17 +57,17 @@ export async function GET(
   const clusters = survey.clusters_json as ClusterResult[];
 
   return new ImageResponse(
-    <BoardCard
-      question={survey.question}
-      clusters={clusters}
-      totalResponses={survey.total_responses}
-      date={date}
-      width={size.width}
-      height={size.height}
-    />,
+    theme.render({
+      question: survey.question,
+      clusters,
+      totalResponses: survey.total_responses,
+      date,
+      width: size.width,
+      height: size.height,
+    }),
     {
       ...size,
-      fonts: [{ name: "Inter", data: fontData, weight: 700 }],
+      fonts,
       headers: {
         "Content-Disposition": `inline; filename="siliconsays-${date}.png"`,
         "Cache-Control": "public, max-age=86400, s-maxage=86400",

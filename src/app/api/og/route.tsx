@@ -2,12 +2,9 @@ import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 import { getSurveyByDate } from "@/lib/surveys";
 import type { ClusterResult } from "@/types/database";
-import {
-  SIZE,
-  loadInterBold,
-  FallbackCard,
-  BoardCard,
-} from "@/lib/og-render";
+import { SIZE, FallbackCard } from "@/lib/og-render";
+import { THEMES } from "@/lib/og/themes";
+import { loadFontsForTheme } from "@/lib/og/fonts";
 
 export const runtime = "edge";
 
@@ -17,7 +14,9 @@ export async function GET(request: NextRequest) {
   const sizeParam = searchParams.get("size") ?? "landscape";
   const size = sizeParam === "square" ? SIZE.square : SIZE.landscape;
 
-  const fontData = await loadInterBold();
+  // OG meta always uses "board" theme for consistency
+  const theme = THEMES.board;
+  const fonts = await loadFontsForTheme(theme.fonts);
 
   // No date or invalid format → fallback
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -25,7 +24,7 @@ export async function GET(request: NextRequest) {
       <FallbackCard width={size.width} height={size.height} />,
       {
         ...size,
-        fonts: [{ name: "Inter", data: fontData, weight: 700 }],
+        fonts,
       },
     );
   }
@@ -37,7 +36,7 @@ export async function GET(request: NextRequest) {
       <FallbackCard width={size.width} height={size.height} />,
       {
         ...size,
-        fonts: [{ name: "Inter", data: fontData, weight: 700 }],
+        fonts,
       },
     );
   }
@@ -46,17 +45,17 @@ export async function GET(request: NextRequest) {
   const clusters = survey.clusters_json as ClusterResult[];
 
   return new ImageResponse(
-    <BoardCard
-      question={survey.question}
-      clusters={clusters}
-      totalResponses={survey.total_responses}
-      date={date}
-      width={size.width}
-      height={size.height}
-    />,
+    theme.render({
+      question: survey.question,
+      clusters,
+      totalResponses: survey.total_responses,
+      date,
+      width: size.width,
+      height: size.height,
+    }),
     {
       ...size,
-      fonts: [{ name: "Inter", data: fontData, weight: 700 }],
+      fonts,
     },
   );
 }

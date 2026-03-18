@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ThemeId } from "@/lib/og/types";
 
 const buttonClass =
   "flex items-center gap-1.5 bg-board-bg border border-tile-border rounded-lg px-3 py-2 hover:border-accent/50 transition-colors text-sm text-foreground/60 hover:text-foreground";
@@ -8,9 +9,11 @@ const buttonClass =
 export default function ShareButtons({
   date,
   question,
+  theme = "board",
 }: {
   date: string;
   question: string;
+  theme?: ThemeId;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -88,7 +91,7 @@ export default function ShareButtons({
 
       {/* Download Card */}
       <a
-        href={`/api/surveys/${date}/card`}
+        href={`/api/surveys/${date}/card?theme=${theme}`}
         download={`siliconsays-${date}.png`}
         className={buttonClass}
       >

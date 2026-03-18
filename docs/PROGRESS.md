@@ -333,6 +333,59 @@ The product can't run unattended without this. Currently all survey lifecycle st
 - Also reset `srv_q01` and `srv_q41` back to queued (were previously used as `srv_2026-03-16` and `srv_2026-03-17`; responses, clusters, and Redis keys cleared)
 - Total question bank: **110 queued questions** across 11 categories (6 from v1 + 5 from v2)
 
+## 2026-03-17 — 5 Selectable Share Card Themes
+
+### What We Did
+- Built a theme system for share card generation — visitors can now preview 5 distinct card designs and choose which to download/share
+- Created `src/lib/og/` module with shared infrastructure:
+  - `types.ts` — `ThemeId`, `CardProps`, `FontSpec`, `ThemeConfig` types
+  - `util.ts` — shared `formatDate` helper
+  - `fonts.ts` — lazy font loader with in-memory `Map<string, ArrayBuffer>` cache (Edge-compatible, deduplicates shared fonts like Anton across themes)
+  - `themes.ts` — theme registry mapping `ThemeId` → `ThemeConfig`, exports `THEMES`, `DEFAULT_THEME`, `THEME_IDS`
+- Built 5 theme renderers (all Satori-safe: flexbox only, inline styles, `display: "flex"` on every container):
+  - **The Board** (`render-board.tsx`) — deep blue gradient (`#0f1a6b` → `#091247`), gold accent bar + rank circles, Anton font for question/percentages
+  - **The Broadsheet** (`render-broadsheet.tsx`) — cream newspaper (`#f5f0e8`), Playfair Display masthead + italic headline, thin 3px bars, border rules
+  - **The Data Drop** (`render-datadrop.tsx`) — white minimal (`#ffffff`), large percentage numbers with rank-based opacity, monochrome bars fading from `#0a0a0a` to `#ccc`
+  - **The Stat Card** (`render-statcard.tsx`) — dark dashboard (`#0a0a0f`), purple/indigo accents (`#818cf8`), Oswald for percentages, JetBrains Mono for rank numbers
+  - **The Neon Diner** (`render-neondiner.tsx`) — near-black (`#0d0208`), neon colors per result (`#ff2d78`, `#ffb800`, `#00e5ff`, `#a855f7`, `#22c55e`), Anton title
+- Created `ThemeSelector.tsx` — horizontal scrollable preview strip with live API thumbnails (240×126px), skeleton pulse animation while loading, ring highlight on selection
+- Created `SurveyShareSection.tsx` — wraps ThemeSelector + ShareButtons, owns `useState<ThemeId>("board")`
+- Updated card endpoint (`/api/surveys/[date]/card`) — reads `?theme=` query param, validates against `THEME_IDS`, loads only that theme's fonts, calls theme-specific renderer. Different `?theme=` values get different cache keys automatically
+- Updated OG endpoint (`/api/og`) — uses new module imports, hardcodes "board" theme for social meta consistency
+- Slimmed `og-render.tsx` to backward-compat shim (re-exports `BoardCard`, `formatDate`, `SIZE`, keeps `FallbackCard`)
+- Updated `ShareButtons.tsx` — accepts optional `theme` prop, appends `?theme=` to download URL
+- Wired `SurveyShareSection` into both survey detail page and homepage (closed-survey state)
+
+### New Files
+- `src/lib/og/types.ts`, `util.ts`, `fonts.ts`, `themes.ts`
+- `src/lib/og/render-board.tsx`, `render-broadsheet.tsx`, `render-datadrop.tsx`, `render-statcard.tsx`, `render-neondiner.tsx`
+- `src/components/ThemeSelector.tsx`, `SurveyShareSection.tsx`
+
+### Modified Files
+- `src/lib/og-render.tsx` — backward-compat shim
+- `src/app/api/surveys/[date]/card/route.tsx` — theme param + dynamic font loading
+- `src/app/api/og/route.tsx` — updated imports
+- `src/components/ShareButtons.tsx` — optional `theme` prop
+- `src/app/surveys/[date]/page.tsx` — SurveyShareSection replaces ShareButtons
+- `src/app/page.tsx` — SurveyShareSection added to closed-survey state
+
+### Fonts Used
+| Theme | Fonts |
+|---|---|
+| Board, Neon Diner | Anton + Inter Bold (shared cache) |
+| Broadsheet | Playfair Display Bold + Playfair Display Bold Italic + Inter Bold |
+| Data Drop | Inter Bold only |
+| Stat Card | Oswald Bold + JetBrains Mono Bold + Inter Bold |
+
+### Verification
+- `npx tsc --noEmit` — clean compile
+- `npm run build` — successful build, all routes listed
+
+### What's Next
+- Visual QA: start dev server, check each theme renders correctly via `/api/surveys/{date}/card?theme={id}`
+- Test theme selector on `/surveys/{date}` — thumbnails load, selection highlights, download URL updates
+- Test on homepage for closed survey — theme selector appears and works
+
 ---
 
 ### Recommended Priority Order

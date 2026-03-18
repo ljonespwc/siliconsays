@@ -3,6 +3,7 @@ import Board from "@/components/Board";
 import BoardTileHidden from "@/components/BoardTileHidden";
 import ModelBreakdown from "@/components/ModelBreakdown";
 import ReasoningQuotes from "@/components/ReasoningQuotes";
+import SurveyShareSection from "@/components/SurveyShareSection";
 
 export const revalidate = 30;
 
@@ -67,6 +68,7 @@ async function SurveyContent({
 
   // Revealed state: closed with clusters
   if (status === "closed" && survey.clusters_json) {
+    const surveyDate = survey.opened_at.slice(0, 10);
     return (
       <div className="flex w-full flex-col gap-8">
         <Board
@@ -74,6 +76,7 @@ async function SurveyContent({
           question={survey.question}
           totalResponses={survey.total_responses}
         />
+        <SurveyShareSection date={surveyDate} question={survey.question} />
         <ModelBreakdown clusters={survey.clusters_json} />
         <ReasoningQuotes clusters={survey.clusters_json} />
       </div>
