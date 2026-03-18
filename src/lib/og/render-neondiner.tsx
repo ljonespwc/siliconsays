@@ -1,7 +1,7 @@
 import type { CardProps } from "./types";
 import { formatDate } from "./util";
 
-const neonColors = ["#ff2d78", "#ffb800", "#00e5ff", "#a855f7", "#22c55e"];
+const neonColors = ["#ff2d78", "#ffb800", "#00e5ff", "#a855f7", "#22c55e", "#f97316", "#06b6d4", "#e879f9"];
 
 export function NeonDinerCard({
   question,
@@ -11,7 +11,7 @@ export function NeonDinerCard({
   width,
   height,
 }: CardProps) {
-  const top5 = clusters.slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
   const isLandscape = width > height;
 
   return (
@@ -82,17 +82,18 @@ export function NeonDinerCard({
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          gap: isLandscape ? 8 : 12,
+          gap: isLandscape ? 6 : 8,
+          justifyContent: "space-around",
         }}
       >
-        {top5.map((cluster, i) => (
+        {sorted.map((cluster, i) => (
           <div
             key={i}
             style={{
               display: "flex",
               alignItems: "center",
               gap: 12,
-              height: isLandscape ? 42 : 50,
+              flex: 1,
             }}
           >
             {/* Colored dot */}

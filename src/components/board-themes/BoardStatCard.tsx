@@ -1,9 +1,9 @@
 import type { BoardThemeProps } from "./index";
 
-const barColors = ["#818cf8", "#4f46e5", "#3730a3", "#312e81", "#1e1b4b"];
+const barColors = ["#818cf8", "#6366f1", "#4f46e5", "#4338ca", "#3730a3", "#312e81", "#2e1065", "#1e1b4b"];
 
 export default function BoardStatCard({ clusters, question, totalResponses, date }: BoardThemeProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank).slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
   const maxPct = sorted[0]?.percentage ?? 1;
 
   const formattedDate = date

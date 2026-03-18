@@ -1,7 +1,7 @@
 import type { BoardThemeProps } from "./index";
 
 export default function BoardBoard({ clusters, question, totalResponses, date }: BoardThemeProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank).slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
 
   const formattedDate = date
     ? new Date(date + "T00:00:00").toLocaleDateString("en-US", {

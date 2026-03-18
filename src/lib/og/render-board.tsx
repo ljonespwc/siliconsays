@@ -9,10 +9,9 @@ export function BoardCard({
   width,
   height,
 }: CardProps) {
-  const top5 = clusters.slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
   const isLandscape = width > height;
   const questionSize = isLandscape ? 32 : 36;
-  const barHeight = isLandscape ? 44 : 52;
 
   return (
     <div
@@ -75,16 +74,17 @@ export function BoardCard({
           backgroundColor: "#162080",
           borderRadius: 16,
           padding: isLandscape ? "16px 24px" : "20px 28px",
-          gap: isLandscape ? 8 : 12,
+          gap: isLandscape ? 6 : 8,
+          justifyContent: "space-around",
         }}
       >
-        {top5.map((cluster, i) => (
+        {sorted.map((cluster, i) => (
           <div
             key={i}
             style={{
               display: "flex",
               alignItems: "center",
-              height: barHeight,
+              flex: 1,
               gap: 12,
             }}
           >
@@ -114,7 +114,7 @@ export function BoardCard({
                 flex: 1,
                 alignItems: "center",
                 position: "relative",
-                height: barHeight,
+                height: "100%",
                 backgroundColor: "#2030a0",
                 borderRadius: 8,
                 overflow: "hidden",

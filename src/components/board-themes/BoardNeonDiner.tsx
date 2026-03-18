@@ -1,6 +1,6 @@
 import type { BoardThemeProps } from "./index";
 
-const dotColors = ["#ff2d78", "#ffb800", "#00e5ff", "#a855f7", "#22c55e"];
+const dotColors = ["#ff2d78", "#ffb800", "#00e5ff", "#a855f7", "#22c55e", "#f97316", "#06b6d4", "#e879f9"];
 
 const pctShadows = [
   "0 0 10px rgba(255,45,120,0.6)",
@@ -8,10 +8,13 @@ const pctShadows = [
   "0 0 10px rgba(0,229,255,0.5)",
   "0 0 10px rgba(168,85,247,0.5)",
   "0 0 10px rgba(34,197,94,0.4)",
+  "0 0 10px rgba(249,115,22,0.5)",
+  "0 0 10px rgba(6,182,212,0.5)",
+  "0 0 10px rgba(232,121,249,0.5)",
 ];
 
 export default function BoardNeonDiner({ clusters, question, totalResponses, date }: BoardThemeProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank).slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
 
   const formattedDate = date
     ? new Date(date + "T00:00:00").toLocaleDateString("en-US", {

@@ -9,7 +9,7 @@ export function BroadsheetCard({
   width,
   height,
 }: CardProps) {
-  const top5 = clusters.slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
   const isLandscape = width > height;
 
   return (
@@ -110,10 +110,11 @@ export function BroadsheetCard({
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          gap: isLandscape ? 10 : 14,
+          gap: isLandscape ? 6 : 8,
+          justifyContent: "space-around",
         }}
       >
-        {top5.map((cluster, i) => (
+        {sorted.map((cluster, i) => (
           <div
             key={i}
             style={{

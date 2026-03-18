@@ -1,7 +1,7 @@
 import type { CardProps } from "./types";
 import { formatDate } from "./util";
 
-const barColors = ["#818cf8", "#6366f1", "#4f46e5", "#3730a3", "#1e1b4b"];
+const barColors = ["#818cf8", "#6366f1", "#4f46e5", "#4338ca", "#3730a3", "#312e81", "#2e1065", "#1e1b4b"];
 
 export function StatCard({
   question,
@@ -11,7 +11,7 @@ export function StatCard({
   width,
   height,
 }: CardProps) {
-  const top5 = clusters.slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
   const isLandscape = width > height;
 
   return (
@@ -83,17 +83,18 @@ export function StatCard({
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          gap: isLandscape ? 8 : 12,
+          gap: isLandscape ? 6 : 8,
+          justifyContent: "space-around",
         }}
       >
-        {top5.map((cluster, i) => (
+        {sorted.map((cluster, i) => (
           <div
             key={i}
             style={{
               display: "flex",
               alignItems: "center",
               gap: 12,
-              height: isLandscape ? 44 : 52,
+              flex: 1,
             }}
           >
             {/* Rank */}
@@ -119,7 +120,7 @@ export function StatCard({
                 flex: 1,
                 alignItems: "center",
                 position: "relative",
-                height: isLandscape ? 38 : 44,
+                height: "100%",
                 backgroundColor: "#141420",
                 borderRadius: 6,
                 overflow: "hidden",
@@ -194,7 +195,7 @@ export function StatCard({
             {totalResponses.toLocaleString()} responses
           </div>
           <div style={{ display: "flex" }}>
-            {top5.length} clusters
+            {sorted.length} clusters
           </div>
         </div>
         <div

@@ -1,9 +1,9 @@
 import type { BoardThemeProps } from "./index";
 
-const barColors = ["#0a0a0a", "#444", "#777", "#aaa", "#ccc"];
+const barColors = ["#0a0a0a", "#333", "#555", "#777", "#999", "#aaa", "#bbb", "#ccc"];
 
 export default function BoardDataDrop({ clusters, question, totalResponses, date }: BoardThemeProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank).slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
   const maxPct = sorted[0]?.percentage ?? 1;
 
   const shortDate = date

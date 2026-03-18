@@ -1,8 +1,7 @@
 import type { CardProps } from "./types";
 import { formatDate } from "./util";
 
-const opacities = [1.0, 0.85, 0.7, 0.55, 0.4];
-const barColors = ["#0a0a0a", "#333333", "#666666", "#999999", "#cccccc"];
+const barColors = ["#0a0a0a", "#333333", "#555555", "#666666", "#888888", "#999999", "#aaaaaa", "#cccccc"];
 
 export function DataDropCard({
   question,
@@ -12,7 +11,7 @@ export function DataDropCard({
   width,
   height,
 }: CardProps) {
-  const top5 = clusters.slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
   const isLandscape = width > height;
 
   return (
@@ -93,16 +92,20 @@ export function DataDropCard({
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          gap: isLandscape ? 12 : 16,
+          gap: isLandscape ? 8 : 12,
+          justifyContent: "space-around",
         }}
       >
-        {top5.map((cluster, i) => (
+        {sorted.map((cluster, i) => {
+          const opacity = Math.max(1 - i * 0.1, 0.4);
+          return (
           <div
             key={i}
             style={{
               display: "flex",
               alignItems: "center",
               gap: 16,
+              flex: 1,
             }}
           >
             {/* Large percentage */}
@@ -112,7 +115,7 @@ export function DataDropCard({
                 fontSize: i === 0 ? 36 : 28,
                 fontWeight: 700,
                 color: "#0a0a0a",
-                opacity: opacities[i],
+                opacity,
                 width: 72,
                 justifyContent: "flex-end",
               }}
@@ -135,7 +138,7 @@ export function DataDropCard({
                   fontSize: i === 0 ? 18 : 16,
                   fontWeight: 700,
                   color: "#0a0a0a",
-                  opacity: opacities[i],
+                  opacity,
                 }}
               >
                 {cluster.label}
@@ -167,7 +170,8 @@ export function DataDropCard({
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Footer */}

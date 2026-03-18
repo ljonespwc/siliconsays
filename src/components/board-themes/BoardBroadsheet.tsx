@@ -1,9 +1,10 @@
 import type { BoardThemeProps } from "./index";
 
-const toRoman = (n: number) => ["I", "II", "III", "IV", "V"][n - 1] ?? String(n);
+const toRoman = (n: number) =>
+  ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][n - 1] ?? String(n);
 
 export default function BoardBroadsheet({ clusters, question, totalResponses, date }: BoardThemeProps) {
-  const sorted = [...clusters].sort((a, b) => a.rank - b.rank).slice(0, 5);
+  const sorted = [...clusters].sort((a, b) => a.rank - b.rank);
 
   const formattedDate = date
     ? new Date(date + "T00:00:00").toLocaleDateString("en-US", {
