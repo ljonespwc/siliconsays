@@ -13,11 +13,12 @@ export function BoardCard({
   const formattedDate = formatDate(date);
   const isLandscape = width > height;
 
-  // Card is inset from the image edges
-  const outerPad = isLandscape ? 30 : 40;
+  // Card is inset from the image edges — generous outer padding
+  const outerPadX = isLandscape ? 80 : 50;
+  const outerPadY = isLandscape ? 40 : 50;
   const innerPad = isLandscape ? 32 : 40;
-  const rowH = isLandscape ? 44 : 52;
-  const rowGap = isLandscape ? 6 : 8;
+  const rowH = isLandscape ? 42 : 52;
+  const rowGap = isLandscape ? 5 : 8;
 
   return (
     <div
@@ -28,7 +29,10 @@ export function BoardCard({
         width,
         height,
         background: "#050a24",
-        padding: outerPad,
+        paddingLeft: outerPadX,
+        paddingRight: outerPadX,
+        paddingTop: outerPadY,
+        paddingBottom: outerPadY,
       }}
     >
       {/* Card container */}
@@ -86,8 +90,8 @@ export function BoardCard({
             fontWeight: 700,
             fontFamily: "Inter",
             color: "#e8e8ff",
-            lineHeight: 1.4,
-            marginBottom: isLandscape ? 6 : 10,
+            lineHeight: 1.3,
+            marginBottom: isLandscape ? 12 : 16,
           }}
         >
           {"\u201C"}{question}{"\u201D"}
