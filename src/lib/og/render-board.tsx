@@ -114,7 +114,7 @@ export function BoardCard({
             display: "flex",
             justifyContent: "center",
             fontSize: v.headerFont,
-            fontWeight: 700,
+            fontWeight: 400,
             fontFamily: "Inter",
             letterSpacing: 6,
             textTransform: "uppercase" as const,
@@ -126,14 +126,14 @@ export function BoardCard({
           Silicon Says
         </div>
 
-        {/* Question */}
+        {/* Question — live uses fontWeight 500, we use 400 (closest available) */}
         <div
           style={{
             display: "flex",
             justifyContent: "center",
             textAlign: "center",
             fontSize: v.questionFont,
-            fontWeight: 700,
+            fontWeight: 400,
             fontFamily: "Inter",
             color: "#e8e8ff",
             lineHeight: 1.4,
@@ -149,6 +149,8 @@ export function BoardCard({
             display: "flex",
             justifyContent: "center",
             fontSize: v.metaFont,
+            fontWeight: 400,
+            fontFamily: "Inter",
             color: "#4a5aaa",
             marginBottom: v.metaMB,
             letterSpacing: 1,
@@ -197,7 +199,7 @@ export function BoardCard({
                 {cluster.rank}
               </div>
 
-              {/* Label */}
+              {/* Label — live uses fontWeight 500, we use 400 */}
               <div
                 style={{
                   display: "flex",
@@ -206,7 +208,7 @@ export function BoardCard({
                   paddingLeft: 16,
                   paddingRight: 16,
                   fontSize: v.labelFont,
-                  fontWeight: 700,
+                  fontWeight: 400,
                   fontFamily: "Inter",
                   color: "#ddddee",
                 }}
@@ -256,6 +258,8 @@ export function BoardCard({
             style={{
               display: "flex",
               fontSize: v.footerFont,
+              fontWeight: 400,
+              fontFamily: "Inter",
               color: "#3a4a90",
             }}
           >

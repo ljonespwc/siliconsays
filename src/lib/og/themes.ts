@@ -5,6 +5,8 @@ import { DataDropCard } from "./render-datadrop";
 import { StatCard } from "./render-statcard";
 import { NeonDinerCard } from "./render-neondiner";
 
+const INTER_REGULAR_URL =
+  "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf";
 const INTER_BOLD_URL =
   "https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Bg-4.ttf";
 const ANTON_URL =
@@ -24,6 +26,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     description: "Deep blue gradient with gold accents",
     fonts: [
       { name: "Anton", weight: 400, url: ANTON_URL },
+      { name: "Inter", weight: 400, url: INTER_REGULAR_URL },
       { name: "Inter", weight: 700, url: INTER_BOLD_URL },
     ],
     cssVars: {
@@ -43,6 +46,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     fonts: [
       { name: "Playfair Display", weight: 700, url: PLAYFAIR_BOLD_URL },
       { name: "Playfair Display", weight: 700, url: PLAYFAIR_BOLD_ITALIC_URL },
+      { name: "Inter", weight: 400, url: INTER_REGULAR_URL },
       { name: "Inter", weight: 700, url: INTER_BOLD_URL },
     ],
     cssVars: {
@@ -59,7 +63,10 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
   datadrop: {
     label: "The Data Drop",
     description: "Clean white minimal with monochrome bars",
-    fonts: [{ name: "Inter", weight: 700, url: INTER_BOLD_URL }],
+    fonts: [
+      { name: "Inter", weight: 400, url: INTER_REGULAR_URL },
+      { name: "Inter", weight: 700, url: INTER_BOLD_URL },
+    ],
     cssVars: {
       "--board-bg": "#ffffff",
       "--tile-bg": "#f8f8f8",
@@ -77,6 +84,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     fonts: [
       { name: "Oswald", weight: 700, url: OSWALD_BOLD_URL },
       { name: "JetBrains Mono", weight: 700, url: JETBRAINS_MONO_BOLD_URL },
+      { name: "Inter", weight: 400, url: INTER_REGULAR_URL },
       { name: "Inter", weight: 700, url: INTER_BOLD_URL },
     ],
     cssVars: {
@@ -95,6 +103,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     description: "Retro neon colors on dark background",
     fonts: [
       { name: "Anton", weight: 400, url: ANTON_URL },
+      { name: "Inter", weight: 400, url: INTER_REGULAR_URL },
       { name: "Inter", weight: 700, url: INTER_BOLD_URL },
     ],
     cssVars: {
