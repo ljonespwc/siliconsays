@@ -13,12 +13,54 @@ export function BoardCard({
   const formattedDate = formatDate(date);
   const isLandscape = width > height;
 
-  // Card is inset from the image edges — generous outer padding
-  const outerPadX = isLandscape ? 80 : 50;
-  const outerPadY = isLandscape ? 40 : 50;
-  const innerPad = isLandscape ? 32 : 40;
-  const rowH = isLandscape ? 42 : 52;
-  const rowGap = isLandscape ? 5 : 8;
+  // ── Pixel-perfect values for each size ──
+  // Landscape: 1200×630 (OG social share)
+  // Square: 1080×1080 (download card)
+  const v = isLandscape
+    ? {
+        outerPadX: 160,
+        outerPadY: 30,
+        innerPadX: 40,
+        innerPadTop: 30,
+        innerPadBottom: 24,
+        headerFont: 12,
+        headerMB: 6,
+        questionFont: 22,
+        questionMB: 4,
+        metaFont: 12,
+        metaMB: 16,
+        rowH: 36,
+        rowGap: 4,
+        rankFont: 16,
+        labelFont: 14,
+        pctFont: 15,
+        footerMT: 12,
+        footerPT: 10,
+        footerFont: 12,
+        footerBrandFont: 11,
+      }
+    : {
+        outerPadX: 70,
+        outerPadY: 60,
+        innerPadX: 44,
+        innerPadTop: 50,
+        innerPadBottom: 40,
+        headerFont: 18,
+        headerMB: 14,
+        questionFont: 28,
+        questionMB: 10,
+        metaFont: 18,
+        metaMB: 40,
+        rowH: 52,
+        rowGap: 8,
+        rankFont: 22,
+        labelFont: 18,
+        pctFont: 20,
+        footerMT: 24,
+        footerPT: 19,
+        footerFont: 16,
+        footerBrandFont: 14,
+      };
 
   return (
     <div
@@ -29,10 +71,10 @@ export function BoardCard({
         width,
         height,
         background: "#050a24",
-        paddingLeft: outerPadX,
-        paddingRight: outerPadX,
-        paddingTop: outerPadY,
-        paddingBottom: outerPadY,
+        paddingLeft: v.outerPadX,
+        paddingRight: v.outerPadX,
+        paddingTop: v.outerPadY,
+        paddingBottom: v.outerPadY,
       }}
     >
       {/* Card container */}
@@ -44,9 +86,13 @@ export function BoardCard({
           height: "100%",
           background: "linear-gradient(160deg, #0f1a6b, #091247)",
           borderRadius: 20,
-          padding: innerPad,
+          paddingLeft: v.innerPadX,
+          paddingRight: v.innerPadX,
+          paddingTop: v.innerPadTop,
+          paddingBottom: v.innerPadBottom,
           position: "relative",
           overflow: "hidden",
+          boxShadow: "0 40px 80px rgba(0,0,50,0.6)",
         }}
       >
         {/* Gold accent bar (top) */}
@@ -62,49 +108,49 @@ export function BoardCard({
           }}
         />
 
-        {/* SILICON SAYS header */}
+        {/* SILICON SAYS */}
         <div
           style={{
             display: "flex",
             justifyContent: "center",
-            fontSize: isLandscape ? 13 : 16,
-            fontWeight: 400,
-            fontFamily: "Anton",
+            fontSize: v.headerFont,
+            fontWeight: 700,
+            fontFamily: "Inter",
             letterSpacing: 6,
             textTransform: "uppercase" as const,
             color: "#f5c518",
             opacity: 0.8,
-            marginBottom: isLandscape ? 8 : 12,
+            marginBottom: v.headerMB,
           }}
         >
           Silicon Says
         </div>
 
-        {/* Question in quotes */}
+        {/* Question */}
         <div
           style={{
             display: "flex",
             justifyContent: "center",
             textAlign: "center",
-            fontSize: isLandscape ? 22 : 26,
+            fontSize: v.questionFont,
             fontWeight: 700,
             fontFamily: "Inter",
             color: "#e8e8ff",
-            lineHeight: 1.3,
-            marginBottom: isLandscape ? 12 : 16,
+            lineHeight: 1.4,
+            marginBottom: v.questionMB,
           }}
         >
           {"\u201C"}{question}{"\u201D"}
         </div>
 
-        {/* Meta: agent count + date */}
+        {/* Meta */}
         <div
           style={{
             display: "flex",
             justifyContent: "center",
-            fontSize: isLandscape ? 13 : 16,
+            fontSize: v.metaFont,
             color: "#4a5aaa",
-            marginBottom: isLandscape ? 16 : 24,
+            marginBottom: v.metaMB,
             letterSpacing: 1,
           }}
         >
@@ -116,7 +162,7 @@ export function BoardCard({
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: rowGap,
+            gap: v.rowGap,
           }}
         >
           {sorted.map((cluster) => (
@@ -129,10 +175,10 @@ export function BoardCard({
                 borderRadius: 8,
                 overflow: "hidden",
                 border: "1px solid #2030a0",
-                height: rowH,
+                height: v.rowH,
               }}
             >
-              {/* Rank number (gold square) */}
+              {/* Rank */}
               <div
                 style={{
                   display: "flex",
@@ -142,10 +188,10 @@ export function BoardCard({
                   color: "#000000",
                   fontWeight: 400,
                   fontFamily: "Anton",
-                  fontSize: isLandscape ? 18 : 22,
-                  width: rowH,
-                  minWidth: rowH,
-                  height: rowH,
+                  fontSize: v.rankFont,
+                  width: v.rowH,
+                  minWidth: v.rowH,
+                  height: v.rowH,
                 }}
               >
                 {cluster.rank}
@@ -159,7 +205,7 @@ export function BoardCard({
                   alignItems: "center",
                   paddingLeft: 16,
                   paddingRight: 16,
-                  fontSize: isLandscape ? 16 : 18,
+                  fontSize: v.labelFont,
                   fontWeight: 700,
                   fontFamily: "Inter",
                   color: "#ddddee",
@@ -168,7 +214,7 @@ export function BoardCard({
                 {cluster.label}
               </div>
 
-              {/* Percentage (just the number, no % sign — matches live) */}
+              {/* Percentage */}
               <div
                 style={{
                   display: "flex",
@@ -178,10 +224,10 @@ export function BoardCard({
                   color: "#f5c518",
                   fontWeight: 400,
                   fontFamily: "Anton",
-                  fontSize: isLandscape ? 18 : 20,
-                  paddingLeft: 20,
-                  paddingRight: 20,
-                  height: rowH,
+                  fontSize: v.pctFont,
+                  paddingLeft: 18,
+                  paddingRight: 18,
+                  height: v.rowH,
                   letterSpacing: 1,
                   borderLeft: "1px solid #1a2590",
                 }}
@@ -192,7 +238,7 @@ export function BoardCard({
           ))}
         </div>
 
-        {/* Spacer to push footer down */}
+        {/* Spacer */}
         <div style={{ display: "flex", flex: 1 }} />
 
         {/* Footer */}
@@ -201,15 +247,15 @@ export function BoardCard({
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            marginTop: 16,
-            paddingTop: 16,
+            marginTop: v.footerMT,
+            paddingTop: v.footerPT,
             borderTop: "1px solid rgba(255,255,255,0.06)",
           }}
         >
           <div
             style={{
               display: "flex",
-              fontSize: isLandscape ? 13 : 15,
+              fontSize: v.footerFont,
               color: "#3a4a90",
             }}
           >
@@ -218,7 +264,7 @@ export function BoardCard({
           <div
             style={{
               display: "flex",
-              fontSize: isLandscape ? 12 : 14,
+              fontSize: v.footerBrandFont,
               fontWeight: 700,
               fontFamily: "Inter",
               letterSpacing: 2,
