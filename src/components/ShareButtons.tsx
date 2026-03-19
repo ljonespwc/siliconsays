@@ -16,6 +16,7 @@ export default function ShareButtons({
   theme?: ThemeId;
 }) {
   const [copied, setCopied] = useState(false);
+  const [downloadSize, setDownloadSize] = useState<"landscape" | "square">("landscape");
 
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://siliconsays.ai";
   const url = `${baseUrl}/surveys/${date}`;
@@ -28,11 +29,11 @@ export default function ShareButtons({
   }
 
   async function handleDownload() {
-    const res = await fetch(`/api/surveys/${date}/card?theme=${theme}`);
+    const res = await fetch(`/api/surveys/${date}/card?theme=${theme}&size=${downloadSize}`);
     const blob = await res.blob();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `siliconsays-${date}.png`;
+    a.download = `siliconsays-${date}-${downloadSize}.png`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -95,6 +96,30 @@ export default function ShareButtons({
         </svg>
         <span>{copied ? "Copied!" : "Copy Link"}</span>
       </button>
+
+      {/* Size toggle */}
+      <div className="flex items-center rounded-lg border border-tile-border overflow-hidden text-sm">
+        <button
+          onClick={() => setDownloadSize("landscape")}
+          className={`px-2.5 py-2 transition-colors ${
+            downloadSize === "landscape"
+              ? "bg-accent/20 text-foreground"
+              : "bg-board-bg text-foreground/40 hover:text-foreground/60"
+          }`}
+        >
+          16:9
+        </button>
+        <button
+          onClick={() => setDownloadSize("square")}
+          className={`px-2.5 py-2 transition-colors ${
+            downloadSize === "square"
+              ? "bg-accent/20 text-foreground"
+              : "bg-board-bg text-foreground/40 hover:text-foreground/60"
+          }`}
+        >
+          1:1
+        </button>
+      </div>
 
       {/* Download Card */}
       <button onClick={handleDownload} className={buttonClass}>
