@@ -8,11 +8,11 @@ import { NeonDinerCard } from "./render-neondiner";
 const INTER_BOLD_URL =
   "https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Bg-4.ttf";
 const ANTON_URL =
-  "https://fonts.gstatic.com/s/anton/v25/1Ptgg87GROyAm3K9-C8CSKlvPfE.ttf";
+  "https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm0K0.ttf";
 const PLAYFAIR_BOLD_URL =
-  "https://fonts.gstatic.com/s/playfairdisplay/v37/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKd3vXDXbtXK-F2qC0s.ttf";
+  "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKeiukDQ.ttf";
 const PLAYFAIR_BOLD_ITALIC_URL =
-  "https://fonts.gstatic.com/s/playfairdisplay/v37/nuFRD-vYSZviVYUb_rj3ij__anPXDTnCjmHKM4nYO7KN_qiTbtbK-F2qA.ttf";
+  "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFRD-vYSZviVYUb_rj3ij__anPXDTnCjmHKM4nYO7KN_k-UbtY.ttf";
 const OSWALD_BOLD_URL =
   "https://fonts.gstatic.com/s/oswald/v53/TK3_WkUHHAIjg75cFRf3bXL8LICs1xZogUFoZAaRliE.ttf";
 const JETBRAINS_MONO_BOLD_URL =
