@@ -1,7 +1,18 @@
 import type { CardProps } from "./types";
 import { formatDate, sortClustersByRank } from "./util";
 
-const neonColors = ["#ff2d78", "#ffb800", "#00e5ff", "#a855f7", "#22c55e", "#f97316", "#06b6d4", "#e879f9"];
+const dotColors = ["#ff2d78", "#ffb800", "#00e5ff", "#a855f7", "#22c55e", "#f97316", "#06b6d4", "#e879f9"];
+
+const pctShadows = [
+  "0 0 10px rgba(255,45,120,0.6)",
+  "0 0 10px rgba(255,184,0,0.5)",
+  "0 0 10px rgba(0,229,255,0.5)",
+  "0 0 10px rgba(168,85,247,0.5)",
+  "0 0 10px rgba(34,197,94,0.4)",
+  "0 0 10px rgba(249,115,22,0.5)",
+  "0 0 10px rgba(6,182,212,0.5)",
+  "0 0 10px rgba(232,121,249,0.5)",
+];
 
 export function NeonDinerCard({
   question,
@@ -13,6 +24,7 @@ export function NeonDinerCard({
 }: CardProps) {
   const sorted = sortClustersByRank(clusters);
   const isLandscape = width > height;
+  const formattedDate = formatDate(date);
 
   return (
     <div
@@ -21,17 +33,21 @@ export function NeonDinerCard({
         flexDirection: "column",
         width,
         height,
-        backgroundColor: "#0d0208",
-        padding: isLandscape ? 40 : 50,
+        background: "#0d0208",
+        borderRadius: 16,
+        overflow: "hidden",
+        boxShadow: "0 40px 80px rgba(0,0,0,0.7)",
+        border: "2px solid #1a0510",
       }}
     >
-      {/* Title */}
+      {/* Top section */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          marginBottom: isLandscape ? 8 : 12,
+          padding: isLandscape ? "24px 32px 18px" : "32px 32px 24px",
+          borderBottom: "2px solid #1a0510",
         }}
       >
         <div
@@ -40,50 +56,56 @@ export function NeonDinerCard({
             fontFamily: "Anton",
             fontSize: isLandscape ? 40 : 48,
             fontWeight: 400,
+            letterSpacing: 6,
+            textTransform: "uppercase" as const,
             color: "#ff2d78",
-            letterSpacing: 4,
+            textShadow:
+              "0 0 10px #ff2d78, 0 0 20px #ff2d78, 0 0 40px rgba(255,45,120,0.5)",
+            lineHeight: 1,
           }}
         >
-          SILICON SAYS
+          Silicon Says
         </div>
         <div
           style={{
             display: "flex",
-            fontSize: 14,
-            fontWeight: 700,
+            fontFamily: "Anton",
+            fontSize: isLandscape ? 12 : 14,
+            fontWeight: 400,
+            letterSpacing: 8,
+            textTransform: "uppercase" as const,
             color: "#00e5ff",
-            textTransform: "uppercase",
-            letterSpacing: 6,
+            textShadow: "0 0 8px #00e5ff, 0 0 20px rgba(0,229,255,0.4)",
+            marginTop: 4,
           }}
         >
-          Survey
+          Open 24 Hours
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: isLandscape ? 16 : 18,
+            fontWeight: 700,
+            fontFamily: "Inter",
+            color: "rgba(255,255,255,0.5)",
+            fontStyle: "italic",
+            marginTop: 16,
+            lineHeight: 1.6,
+            textAlign: "center" as const,
+          }}
+        >
+          &ldquo;{question}&rdquo;
         </div>
       </div>
 
-      {/* Question */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          fontSize: isLandscape ? 22 : 26,
-          fontWeight: 700,
-          color: "#ededed",
-          lineHeight: 1.3,
-          marginBottom: isLandscape ? 16 : 24,
-          textAlign: "center",
-        }}
-      >
-        &ldquo;{question}&rdquo;
-      </div>
-
-      {/* Results */}
+      {/* Body — cluster rows */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          gap: isLandscape ? 6 : 8,
-          justifyContent: "space-around",
+          padding: isLandscape ? "14px 24px" : "20px 24px",
+          justifyContent: "center",
         }}
       >
         {sorted.map((cluster, i) => (
@@ -92,18 +114,24 @@ export function NeonDinerCard({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 12,
-              flex: 1,
+              gap: 16,
+              padding: isLandscape ? "10px 0" : "14px 0",
+              borderBottom:
+                i < sorted.length - 1
+                  ? "1px solid rgba(255,255,255,0.04)"
+                  : "none",
             }}
           >
             {/* Colored dot */}
             <div
               style={{
                 display: "flex",
-                width: 12,
-                height: 12,
-                borderRadius: 6,
-                backgroundColor: neonColors[i % neonColors.length],
+                width: 10,
+                height: 10,
+                borderRadius: "50%",
+                flexShrink: 0,
+                background: dotColors[i % dotColors.length],
+                boxShadow: `0 0 8px ${dotColors[i % dotColors.length]}`,
               }}
             />
 
@@ -112,22 +140,26 @@ export function NeonDinerCard({
               style={{
                 display: "flex",
                 flex: 1,
-                fontSize: i === 0 ? 18 : 16,
+                fontSize: isLandscape ? 15 : 17,
                 fontWeight: 700,
-                color: "#ededed",
+                fontFamily: "Inter",
+                color: "rgba(255,255,255,0.7)",
+                lineHeight: 1.4,
               }}
             >
               {cluster.label}
             </div>
 
-            {/* Percentage in matching color */}
+            {/* Percentage */}
             <div
               style={{
                 display: "flex",
                 fontFamily: "Anton",
-                fontSize: i === 0 ? 26 : 22,
+                fontSize: isLandscape ? 22 : 26,
                 fontWeight: 400,
-                color: neonColors[i % neonColors.length],
+                letterSpacing: 1,
+                color: dotColors[i % dotColors.length],
+                textShadow: pctShadows[i % pctShadows.length],
               }}
             >
               {cluster.percentage}%
@@ -142,16 +174,22 @@ export function NeonDinerCard({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginTop: 16,
-          fontSize: 13,
+          background: "rgba(0,0,0,0.3)",
+          padding: isLandscape ? "10px 24px" : "12px 24px",
+          borderTop: "1px solid rgba(255,255,255,0.04)",
+          fontSize: 12,
+          fontFamily: "Inter",
+          fontWeight: 700,
+          color: "rgba(255,255,255,0.15)",
+          letterSpacing: 2,
+          textTransform: "uppercase" as const,
         }}
       >
-        <div style={{ display: "flex", color: "#ededed", opacity: 0.3 }}>
+        <div style={{ display: "flex" }}>
           {totalResponses.toLocaleString()} agents surveyed
         </div>
-        <div style={{ display: "flex", color: "#ff2d78", opacity: 0.5 }}>
-          {formatDate(date)}
-        </div>
+        <div style={{ display: "flex" }}>{formattedDate}</div>
+        <div style={{ display: "flex" }}>siliconsays.ai</div>
       </div>
     </div>
   );

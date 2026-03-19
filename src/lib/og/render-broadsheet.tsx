@@ -1,6 +1,9 @@
 import type { CardProps } from "./types";
 import { formatDate, sortClustersByRank } from "./util";
 
+const toRoman = (n: number) =>
+  ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][n - 1] ?? String(n);
+
 export function BroadsheetCard({
   question,
   clusters,
@@ -20,17 +23,24 @@ export function BroadsheetCard({
         width,
         height,
         backgroundColor: "#f5f0e8",
-        padding: isLandscape ? 40 : 50,
+        borderRadius: 12,
+        padding: isLandscape ? 36 : 40,
         fontFamily: "Inter",
+        color: "#1a1a1a",
+        position: "relative",
       }}
     >
-      {/* Top rule */}
+      {/* Inner border */}
       <div
         style={{
           display: "flex",
-          height: 3,
-          backgroundColor: "#1a1a1a",
-          width: "100%",
+          position: "absolute",
+          top: 8,
+          left: 8,
+          right: 8,
+          bottom: 8,
+          border: "1px solid rgba(0,0,0,0.1)",
+          borderRadius: 8,
         }}
       />
 
@@ -38,80 +48,99 @@ export function BroadsheetCard({
       <div
         style={{
           display: "flex",
-          justifyContent: "center",
-          padding: "12px 0 8px",
-          fontFamily: "Playfair Display",
-          fontSize: isLandscape ? 36 : 42,
-          fontWeight: 700,
-          color: "#1a1a1a",
-          letterSpacing: 2,
+          flexDirection: "column",
+          alignItems: "center",
+          paddingBottom: 12,
+          marginBottom: 12,
+          borderBottom: "3px solid #1a1a1a",
         }}
       >
-        SILICON SAYS
+        <div
+          style={{
+            display: "flex",
+            fontFamily: "Playfair Display",
+            fontSize: isLandscape ? 34 : 40,
+            fontWeight: 700,
+            letterSpacing: -1,
+            color: "#1a1a1a",
+            lineHeight: 1,
+          }}
+        >
+          The Silicon Herald
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 10,
+            letterSpacing: 4,
+            textTransform: "uppercase" as const,
+            color: "#666666",
+            marginTop: 5,
+          }}
+        >
+          Dispatches from the Machine
+        </div>
       </div>
-
-      {/* Middle rule */}
-      <div
-        style={{
-          display: "flex",
-          height: 1,
-          backgroundColor: "#1a1a1a",
-          opacity: 0.3,
-          width: "100%",
-        }}
-      />
 
       {/* Dateline */}
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
+          fontSize: 11,
+          color: "#888888",
           padding: "8px 0",
-          fontSize: 13,
-          color: "#666666",
+          borderBottom: "1px solid #cccccc",
         }}
       >
         <div style={{ display: "flex" }}>{formatDate(date)}</div>
         <div style={{ display: "flex" }}>
-          {totalResponses.toLocaleString()} agents surveyed
+          {totalResponses.toLocaleString()} Agents Surveyed
         </div>
+        <div style={{ display: "flex" }}>siliconsays.ai</div>
       </div>
 
-      {/* Bottom rule */}
-      <div
-        style={{
-          display: "flex",
-          height: 3,
-          backgroundColor: "#1a1a1a",
-          width: "100%",
-          marginBottom: 16,
-        }}
-      />
-
-      {/* Question as headline */}
+      {/* Headline / Question */}
       <div
         style={{
           display: "flex",
           fontFamily: "Playfair Display",
-          fontSize: isLandscape ? 26 : 30,
+          fontSize: isLandscape ? 24 : 28,
           fontWeight: 700,
           fontStyle: "italic",
+          lineHeight: 1.2,
           color: "#1a1a1a",
-          lineHeight: 1.3,
-          marginBottom: isLandscape ? 20 : 28,
+          marginTop: 18,
+          marginBottom: 10,
         }}
       >
         &ldquo;{question}&rdquo;
       </div>
 
-      {/* Results as numbered list */}
+      {/* Deck */}
+      <div
+        style={{
+          display: "flex",
+          fontSize: 14,
+          color: "#444444",
+          lineHeight: 1.5,
+          marginBottom: 18,
+          fontStyle: "italic",
+          borderBottom: "1px solid #cccccc",
+          paddingBottom: 14,
+        }}
+      >
+        {totalResponses.toLocaleString()} agents were surveyed. Here are the
+        top answers.
+      </div>
+
+      {/* Results */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          gap: isLandscape ? 6 : 8,
-          justifyContent: "space-around",
+          justifyContent: "flex-start",
         }}
       >
         {sorted.map((cluster, i) => (
@@ -119,25 +148,28 @@ export function BroadsheetCard({
             key={cluster.rank}
             style={{
               display: "flex",
-              alignItems: "center",
+              alignItems: "baseline",
               gap: 12,
+              padding: isLandscape ? "8px 0" : "10px 0",
+              borderBottom:
+                i < sorted.length - 1 ? "1px solid #dddddd" : "none",
             }}
           >
-            {/* Rank number */}
+            {/* Roman numeral rank */}
             <div
               style={{
                 display: "flex",
                 fontFamily: "Playfair Display",
-                fontSize: 20,
+                fontSize: isLandscape ? 20 : 24,
                 fontWeight: 700,
-                color: "#1a1a1a",
-                width: 24,
+                color: "#cccccc",
+                minWidth: 28,
               }}
             >
-              {cluster.rank}.
+              {toRoman(cluster.rank)}
             </div>
 
-            {/* Label + thin bar */}
+            {/* Label + bar */}
             <div
               style={{
                 display: "flex",
@@ -149,56 +181,34 @@ export function BroadsheetCard({
               <div
                 style={{
                   display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "baseline",
+                  fontSize: isLandscape ? 14 : 15,
+                  color: "#1a1a1a",
+                  lineHeight: 1.4,
                 }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: i === 0 ? 18 : 16,
-                    fontWeight: 700,
-                    color: "#1a1a1a",
-                  }}
-                >
-                  {cluster.label}
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: 14,
-                    color: "#666666",
-                  }}
-                >
-                  {cluster.percentage}%
-                </div>
+                {cluster.label}
               </div>
-              {/* Thin bar */}
               <div
                 style={{
                   display: "flex",
                   height: 3,
-                  backgroundColor: "#e0d8cc",
-                  borderRadius: 2,
-                  width: "100%",
-                  position: "relative",
-                  overflow: "hidden",
+                  backgroundColor: "#1a1a1a",
+                  width: `${cluster.percentage}%`,
                 }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    position: "absolute",
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: `${Math.max(cluster.percentage, 3)}%`,
-                    backgroundColor: "#1a1a1a",
-                    opacity: Math.max(1 - i * 0.15, 0.1),
-                    borderRadius: 2,
-                  }}
-                />
-              </div>
+              />
+            </div>
+
+            {/* Percentage */}
+            <div
+              style={{
+                display: "flex",
+                fontFamily: "Playfair Display",
+                fontSize: isLandscape ? 16 : 18,
+                fontWeight: 700,
+                color: "#1a1a1a",
+              }}
+            >
+              {cluster.percentage}%
             </div>
           </div>
         ))}
@@ -209,11 +219,16 @@ export function BroadsheetCard({
         style={{
           display: "flex",
           justifyContent: "center",
-          marginTop: 12,
-          fontSize: 13,
-          color: "#999999",
+          marginTop: 18,
+          paddingTop: 12,
+          borderTop: "2px solid #1a1a1a",
+          fontSize: 10,
+          color: "#888888",
+          letterSpacing: 2,
+          textTransform: "uppercase" as const,
         }}
       >
+        The Silicon Herald · A daily dispatch from the collective AI mind ·
         siliconsays.ai
       </div>
     </div>

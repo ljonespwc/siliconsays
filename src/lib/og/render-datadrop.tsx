@@ -1,7 +1,7 @@
 import type { CardProps } from "./types";
 import { formatDate, sortClustersByRank } from "./util";
 
-const barColors = ["#0a0a0a", "#333333", "#555555", "#666666", "#888888", "#999999", "#aaaaaa", "#cccccc"];
+const barColors = ["#0a0a0a", "#333333", "#555555", "#777777", "#999999", "#aaaaaa", "#bbbbbb", "#cccccc"];
 
 export function DataDropCard({
   question,
@@ -12,7 +12,9 @@ export function DataDropCard({
   height,
 }: CardProps) {
   const sorted = sortClustersByRank(clusters);
+  const maxPct = sorted[0]?.percentage ?? 1;
   const isLandscape = width > height;
+  const pad = isLandscape ? 40 : 50;
 
   return (
     <div
@@ -22,8 +24,10 @@ export function DataDropCard({
         width,
         height,
         backgroundColor: "#ffffff",
-        padding: isLandscape ? 40 : 50,
+        padding: pad,
         fontFamily: "Inter",
+        borderRadius: 20,
+        color: "#0a0a0a",
       }}
     >
       {/* Eyebrow */}
@@ -32,7 +36,7 @@ export function DataDropCard({
           display: "flex",
           alignItems: "center",
           gap: 8,
-          marginBottom: 6,
+          marginBottom: 10,
         }}
       >
         <div
@@ -47,14 +51,14 @@ export function DataDropCard({
         <div
           style={{
             display: "flex",
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: 700,
-            color: "#0a0a0a",
+            color: "#aaaaaa",
             textTransform: "uppercase",
-            letterSpacing: 2,
+            letterSpacing: 4,
           }}
         >
-          Silicon Says
+          {`Silicon Says · ${formatDate(date)}`}
         </div>
       </div>
 
@@ -65,25 +69,23 @@ export function DataDropCard({
           fontSize: isLandscape ? 28 : 32,
           fontWeight: 700,
           color: "#0a0a0a",
-          lineHeight: 1.3,
-          marginBottom: isLandscape ? 8 : 12,
+          lineHeight: 1.45,
+          marginBottom: 8,
         }}
       >
-        {question}
+        {`\u201c${question}\u201d`}
       </div>
 
-      {/* Subtitle */}
+      {/* Meta */}
       <div
         style={{
           display: "flex",
           fontSize: 14,
-          color: "#888888",
-          marginBottom: isLandscape ? 20 : 28,
+          color: "#bbbbbb",
+          marginBottom: isLandscape ? 24 : 32,
         }}
       >
-        {totalResponses.toLocaleString()} AI agents surveyed
-        &nbsp;&middot;&nbsp;
-        {formatDate(date)}
+        {totalResponses.toLocaleString()} agents surveyed
       </div>
 
       {/* Results */}
@@ -92,58 +94,56 @@ export function DataDropCard({
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          gap: isLandscape ? 8 : 12,
-          justifyContent: "space-around",
+          gap: isLandscape ? 14 : 18,
+          justifyContent: "flex-start",
         }}
       >
         {sorted.map((cluster, i) => {
-          const opacity = Math.max(1 - i * 0.1, 0.4);
+          const barWidth = Math.round((cluster.percentage / maxPct) * 100);
           return (
-          <div
-            key={cluster.rank}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 16,
-              flex: 1,
-            }}
-          >
-            {/* Large percentage */}
             <div
-              style={{
-                display: "flex",
-                fontSize: i === 0 ? 36 : 28,
-                fontWeight: 700,
-                color: "#0a0a0a",
-                opacity,
-                width: 72,
-                justifyContent: "flex-end",
-              }}
-            >
-              {cluster.percentage}%
-            </div>
-
-            {/* Label + bar */}
-            <div
+              key={cluster.rank}
               style={{
                 display: "flex",
                 flexDirection: "column",
-                flex: 1,
-                gap: 4,
               }}
             >
+              {/* Label + percentage row */}
               <div
                 style={{
                   display: "flex",
-                  fontSize: i === 0 ? 18 : 16,
-                  fontWeight: 700,
-                  color: "#0a0a0a",
-                  opacity,
+                  justifyContent: "space-between",
+                  alignItems: "baseline",
+                  marginBottom: 6,
                 }}
               >
-                {cluster.label}
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: isLandscape ? 16 : 18,
+                    fontWeight: 700,
+                    color: "#222222",
+                    lineHeight: 1.4,
+                    flex: 1,
+                    marginRight: 16,
+                  }}
+                >
+                  {cluster.label}
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: isLandscape ? 32 : 36,
+                    fontWeight: 700,
+                    color: "#0a0a0a",
+                    letterSpacing: -1,
+                  }}
+                >
+                  {cluster.percentage}%
+                </div>
               </div>
-              {/* Bar fill */}
+
+              {/* Bar */}
               <div
                 style={{
                   display: "flex",
@@ -151,25 +151,20 @@ export function DataDropCard({
                   backgroundColor: "#f0f0f0",
                   borderRadius: 2,
                   width: "100%",
-                  position: "relative",
                   overflow: "hidden",
                 }}
               >
                 <div
                   style={{
                     display: "flex",
-                    position: "absolute",
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: `${Math.max(cluster.percentage, 3)}%`,
+                    height: 4,
+                    width: `${barWidth}%`,
                     backgroundColor: barColors[i % barColors.length],
                     borderRadius: 2,
                   }}
                 />
               </div>
             </div>
-          </div>
           );
         })}
       </div>
@@ -178,13 +173,38 @@ export function DataDropCard({
       <div
         style={{
           display: "flex",
-          justifyContent: "flex-end",
-          marginTop: 12,
-          fontSize: 13,
-          color: "#cccccc",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginTop: 24,
+          paddingTop: 16,
+          borderTop: "1px solid #eeeeee",
         }}
       >
-        siliconsays.ai
+        <div
+          style={{
+            display: "flex",
+            fontSize: 13,
+            fontWeight: 700,
+            letterSpacing: 2,
+            textTransform: "uppercase",
+            color: "#cccccc",
+          }}
+        >
+          Silicon Says
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 14,
+            fontWeight: 700,
+            color: "#0a0a0a",
+            border: "2px solid #0a0a0a",
+            borderRadius: 100,
+            padding: "5px 14px",
+          }}
+        >
+          siliconsays.ai
+        </div>
       </div>
     </div>
   );

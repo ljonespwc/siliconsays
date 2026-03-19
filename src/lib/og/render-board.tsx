@@ -10,8 +10,13 @@ export function BoardCard({
   height,
 }: CardProps) {
   const sorted = sortClustersByRank(clusters);
+  const formattedDate = formatDate(date);
   const isLandscape = width > height;
-  const questionSize = isLandscape ? 32 : 36;
+
+  // Scale factors based on canvas size
+  const pad = isLandscape ? 40 : 50;
+  const rowH = isLandscape ? 48 : 52;
+  const rowGap = isLandscape ? 8 : 10;
 
   return (
     <div
@@ -21,10 +26,11 @@ export function BoardCard({
         width,
         height,
         background: "linear-gradient(160deg, #0f1a6b, #091247)",
-        padding: isLandscape ? 40 : 50,
+        padding: pad,
+        position: "relative",
       }}
     >
-      {/* Gold accent bar */}
+      {/* Gold accent bar (top) */}
       <div
         style={{
           position: "absolute",
@@ -32,135 +38,133 @@ export function BoardCard({
           left: 0,
           right: 0,
           height: 4,
-          backgroundColor: "#f5c518",
+          background: "linear-gradient(90deg, #f5c518, #ff8c00, #f5c518)",
           display: "flex",
         }}
       />
 
-      {/* Tagline */}
+      {/* SILICON SAYS header */}
       <div
         style={{
-          fontSize: 18,
-          color: "#ededed",
-          opacity: 0.6,
-          marginBottom: 8,
           display: "flex",
-        }}
-      >
-        We surveyed {totalResponses.toLocaleString()} AI agents...
-      </div>
-
-      {/* Question */}
-      <div
-        style={{
-          fontSize: questionSize,
-          fontWeight: 700,
+          justifyContent: "center",
+          fontSize: 16,
+          fontWeight: 400,
           fontFamily: "Anton",
-          color: "#ededed",
-          marginBottom: isLandscape ? 24 : 32,
-          lineHeight: 1.2,
-          display: "flex",
+          letterSpacing: 6,
+          textTransform: "uppercase" as const,
+          color: "#f5c518",
+          opacity: 0.8,
+          marginBottom: 10,
         }}
       >
-        &ldquo;{question}&rdquo;
+        Silicon Says
       </div>
 
-      {/* Board */}
+      {/* Question in quotes */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          textAlign: "center",
+          fontSize: isLandscape ? 26 : 30,
+          fontWeight: 700,
+          fontFamily: "Inter",
+          color: "#e8e8ff",
+          lineHeight: 1.5,
+          marginBottom: 6,
+        }}
+      >
+        {"\u201C"}{question}{"\u201D"}
+      </div>
+
+      {/* Meta: agent count + date */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          fontSize: 16,
+          color: "#4a5aaa",
+          marginBottom: isLandscape ? 24 : 32,
+          letterSpacing: 1,
+        }}
+      >
+        {totalResponses.toLocaleString()} agents{formattedDate ? ` · ${formattedDate}` : ""}
+      </div>
+
+      {/* Answer rows */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          flex: 1,
-          backgroundColor: "#162080",
-          borderRadius: 16,
-          padding: isLandscape ? "16px 24px" : "20px 28px",
-          gap: isLandscape ? 6 : 8,
-          justifyContent: "space-around",
+          gap: rowGap,
         }}
       >
-        {sorted.map((cluster, i) => (
+        {sorted.map((cluster) => (
           <div
             key={cluster.rank}
             style={{
               display: "flex",
               alignItems: "center",
-              flex: 1,
-              gap: 12,
+              background: "#162080",
+              borderRadius: 8,
+              overflow: "hidden",
+              border: "1px solid #2030a0",
+              height: rowH,
             }}
           >
-            {/* Rank circle */}
+            {/* Rank number (gold square) */}
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 32,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: "#f5c518",
-                fontSize: 16,
-                fontWeight: 700,
+                background: "linear-gradient(135deg, #f5c518, #e8a800)",
+                color: "#000000",
+                fontWeight: 400,
                 fontFamily: "Anton",
-                color: "#091247",
+                fontSize: isLandscape ? 22 : 24,
+                width: rowH,
+                minWidth: rowH,
+                height: rowH,
               }}
             >
               {cluster.rank}
             </div>
 
-            {/* Label + bar */}
+            {/* Label */}
             <div
               style={{
                 display: "flex",
                 flex: 1,
                 alignItems: "center",
-                position: "relative",
-                height: "100%",
-                backgroundColor: "#2030a0",
-                borderRadius: 8,
-                overflow: "hidden",
-                border: "1px solid #2030a0",
+                paddingLeft: 16,
+                paddingRight: 16,
+                fontSize: isLandscape ? 18 : 20,
+                fontWeight: 700,
+                fontFamily: "Inter",
+                color: "#ddddee",
               }}
             >
-              {/* Fill */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: `${Math.max(cluster.percentage, 3)}%`,
-                  backgroundColor: "#3b82f6",
-                  opacity: Math.max(0.9 - i * 0.08, 0.3),
-                  borderRadius: 8,
-                  display: "flex",
-                }}
-              />
-              {/* Label */}
-              <div
-                style={{
-                  position: "relative",
-                  paddingLeft: 14,
-                  fontSize: i === 0 ? 20 : 17,
-                  fontWeight: 700,
-                  color: "#ededed",
-                  display: "flex",
-                }}
-              >
-                {cluster.label}
-              </div>
+              {cluster.label}
             </div>
 
-            {/* Percentage */}
+            {/* Percentage (gold text on dark bg) */}
             <div
               style={{
-                fontSize: i === 0 ? 22 : 18,
-                fontWeight: 700,
-                fontFamily: "Anton",
-                color: "#f5c518",
-                width: 56,
-                textAlign: "right",
                 display: "flex",
-                justifyContent: "flex-end",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "rgba(0,0,0,0.3)",
+                color: "#f5c518",
+                fontWeight: 400,
+                fontFamily: "Anton",
+                fontSize: isLandscape ? 20 : 22,
+                paddingLeft: 20,
+                paddingRight: 20,
+                height: rowH,
+                letterSpacing: 1,
+                borderLeft: "1px solid #1a2590",
               }}
             >
               {cluster.percentage}%
@@ -169,20 +173,43 @@ export function BoardCard({
         ))}
       </div>
 
+      {/* Spacer to push footer down */}
+      <div style={{ display: "flex", flex: 1 }} />
+
       {/* Footer */}
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginTop: 16,
-          fontSize: 16,
-          color: "#ededed",
-          opacity: 0.4,
+          marginTop: 24,
+          paddingTop: 20,
+          borderTop: "1px solid rgba(255,255,255,0.06)",
         }}
       >
-        <div style={{ display: "flex" }}>siliconsays.ai</div>
-        <div style={{ display: "flex" }}>{formatDate(date)}</div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 15,
+            color: "#3a4a90",
+          }}
+        >
+          {totalResponses.toLocaleString()} agents surveyed
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 14,
+            fontWeight: 700,
+            fontFamily: "Inter",
+            letterSpacing: 2,
+            textTransform: "uppercase" as const,
+            color: "#f5c518",
+            opacity: 0.6,
+          }}
+        >
+          SILICONSAYS.AI
+        </div>
       </div>
     </div>
   );
