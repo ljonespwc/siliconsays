@@ -34,11 +34,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
+      siteName: "Silicon Says",
+      url: `/surveys/${date}`,
+      type: "website",
       images: [
         {
           url: `/api/og?date=${date}`,
           width: 1200,
           height: 630,
+          type: "image/png",
           alt: survey.question,
         },
       ],
@@ -47,7 +51,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: [`/api/og?date=${date}`],
+      images: [
+        {
+          url: `/api/og?date=${date}`,
+          width: 1200,
+          height: 630,
+          alt: survey.question,
+        },
+      ],
     },
   };
 }

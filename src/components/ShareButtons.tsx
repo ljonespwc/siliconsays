@@ -27,6 +27,16 @@ export default function ShareButtons({
     setTimeout(() => setCopied(false), 2000);
   }
 
+  async function handleDownload() {
+    const res = await fetch(`/api/surveys/${date}/card?theme=${theme}`);
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `siliconsays-${date}.png`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
   return (
     <div className="flex items-center justify-center gap-3 flex-wrap">
       {/* Share on X */}
@@ -87,11 +97,7 @@ export default function ShareButtons({
       </button>
 
       {/* Download Card */}
-      <a
-        href={`/api/surveys/${date}/card?theme=${theme}`}
-        download={`siliconsays-${date}.png`}
-        className={buttonClass}
-      >
+      <button onClick={handleDownload} className={buttonClass}>
         <svg
           width="16"
           height="16"
@@ -108,7 +114,7 @@ export default function ShareButtons({
           <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
         <span>Download</span>
-      </a>
+      </button>
     </div>
   );
 }

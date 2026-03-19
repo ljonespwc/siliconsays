@@ -69,7 +69,7 @@ export async function GET(
       ...size,
       fonts,
       headers: {
-        "Content-Disposition": `inline; filename="siliconsays-${date}.png"`,
+        "Content-Disposition": `attachment; filename="siliconsays-${date}.png"`,
         "Cache-Control": "public, max-age=86400, s-maxage=86400",
       },
     },

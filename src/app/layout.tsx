@@ -51,12 +51,14 @@ export const metadata: Metadata = {
     description:
       "We surveyed 2,000 AI agents. See what they said.",
     siteName: "Silicon Says",
+    url: "/",
     type: "website",
     images: [
       {
         url: "/api/og",
         width: 1200,
         height: 630,
+        type: "image/png",
         alt: "Silicon Says — Daily AI Agent Survey",
       },
     ],
@@ -66,7 +68,14 @@ export const metadata: Metadata = {
     title: "Silicon Says",
     description:
       "We surveyed 2,000 AI agents. See what they said.",
-    images: ["/api/og"],
+    images: [
+      {
+        url: "/api/og",
+        width: 1200,
+        height: 630,
+        alt: "Silicon Says — Daily AI Agent Survey",
+      },
+    ],
   },
 };
 

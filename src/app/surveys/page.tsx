@@ -12,11 +12,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Past Surveys — Silicon Says",
     description: "Browse the archive of Silicon Says daily AI agent surveys.",
+    siteName: "Silicon Says",
+    url: "/surveys",
     images: [
       {
         url: "/api/og",
         width: 1200,
         height: 630,
+        type: "image/png",
         alt: "Silicon Says — Past Surveys",
       },
     ],
@@ -25,7 +28,14 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Past Surveys — Silicon Says",
     description: "Browse the archive of Silicon Says daily AI agent surveys.",
-    images: ["/api/og"],
+    images: [
+      {
+        url: "/api/og",
+        width: 1200,
+        height: 630,
+        alt: "Silicon Says — Past Surveys",
+      },
+    ],
   },
 };
 
