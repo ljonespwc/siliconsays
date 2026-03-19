@@ -10,7 +10,6 @@ import type { ClusterResult, SampleResponse } from "@/types/database";
 const MAX_CLUSTERS = 8;
 const RESPONSES_PER_CLUSTER = 20;
 const MERGE_SIMILARITY_THRESHOLD = 0.93;
-const MIN_CLUSTER_FRACTION = 0.03;
 const CONSENSUS_THRESHOLD = 0.8;
 const MAX_KMEANS_ITERATIONS = 50;
 const MAX_LABEL_SAMPLES = 10;
@@ -95,32 +94,20 @@ export async function runClusteringPipeline(
     MERGE_SIMILARITY_THRESHOLD,
   );
 
-  // 7. Filter: clusters with ≥3% kept; rest → "Other"
-  const minSize = Math.max(1, Math.floor(totalResponses * MIN_CLUSTER_FRACTION));
-  let otherClusterId = -1;
-  const keptClusters: number[] = [];
+  // 7. Keep top MAX_CLUSTERS by size, drop the rest (no "Other" bucket)
+  const clustersBySize = Array.from({ length: merged.centroids.length }, (_, i) => i)
+    .sort((a, b) => merged.clusterSizes[b] - merged.clusterSizes[a])
+    .slice(0, MAX_CLUSTERS);
 
-  for (let c = 0; c < merged.centroids.length; c++) {
-    if (merged.clusterSizes[c] >= minSize) {
-      keptClusters.push(c);
-    }
-  }
-
-  // Create assignment remap: kept clusters get 0..n-1, rest go to "Other"
+  const keptSet = new Set(clustersBySize);
   const clusterRemap = new Map<number, number>();
-  keptClusters.forEach((old, idx) => clusterRemap.set(old, idx));
-
-  // Add "Other" bucket if any clusters were filtered
-  const hasOther = keptClusters.length < merged.centroids.length;
-  if (hasOther) {
-    otherClusterId = keptClusters.length;
-  }
+  clustersBySize.forEach((old, idx) => clusterRemap.set(old, idx));
 
   const finalAssignments = merged.assignments.map((a) =>
-    clusterRemap.has(a) ? clusterRemap.get(a)! : otherClusterId,
+    clusterRemap.get(a) ?? -1,
   );
 
-  const finalClusterCount = keptClusters.length + (hasOther ? 1 : 0);
+  const finalClusterCount = clustersBySize.length;
 
   // 8. Detect consensus: >80% in one cluster
   const finalSizes = new Array<number>(finalClusterCount).fill(0);
@@ -137,7 +124,9 @@ export async function runClusteringPipeline(
   }));
 
   for (let i = 0; i < responses.length; i++) {
-    clusterData[finalAssignments[i]].responses.push(responses[i]);
+    if (finalAssignments[i] >= 0) {
+      clusterData[finalAssignments[i]].responses.push(responses[i]);
+    }
   }
 
   // Label clusters via LLM (use up to 10 samples per cluster)
@@ -145,13 +134,7 @@ export async function runClusteringPipeline(
     samples: cd.responses.slice(0, MAX_LABEL_SAMPLES).map((r) => r.answer_text),
   }));
 
-  // For the "Other" bucket, use a generic label
-  const clustersToLabel = hasOther ? clusterSamples.slice(0, -1) : clusterSamples;
-  const labels = await labelClusters(clustersToLabel);
-
-  if (hasOther) {
-    labels.push({ label: "Other", description: "Responses that didn't fit into the main clusters" });
-  }
+  const labels = await labelClusters(clusterSamples);
 
   // 10. Compute model breakdown per cluster
   const modelBreakdowns: Record<string, number>[] = clusterData.map((cd) => {
@@ -192,13 +175,9 @@ export async function runClusteringPipeline(
     return samples.slice(0, MAX_SAMPLE_RESPONSES);
   });
 
-  // Sort clusters by size descending (but keep "Other" last)
+  // Sort clusters by size descending
   const clusterIndices = Array.from({ length: finalClusterCount }, (_, i) => i);
-  clusterIndices.sort((a, b) => {
-    if (hasOther && a === otherClusterId) return 1;
-    if (hasOther && b === otherClusterId) return -1;
-    return finalSizes[b] - finalSizes[a];
-  });
+  clusterIndices.sort((a, b) => finalSizes[b] - finalSizes[a]);
 
   // 12. Build ClusterResult array and write to clusters table
   const clustersJson: ClusterResult[] = [];
@@ -232,6 +211,7 @@ export async function runClusteringPipeline(
 
   const responsesByRank = new Map<number, string[]>();
   for (let i = 0; i < responses.length; i++) {
+    if (finalAssignments[i] < 0) continue;
     const rank = assignmentToRank.get(finalAssignments[i])!;
     if (!responsesByRank.has(rank)) responsesByRank.set(rank, []);
     responsesByRank.get(rank)!.push(responses[i].id);
