@@ -31,6 +31,7 @@ export function FallbackCard({
     >
       <div
         style={{
+          display: "flex",
           fontSize: 64,
           fontWeight: 700,
           color: colors.foreground,
@@ -41,6 +42,7 @@ export function FallbackCard({
       </div>
       <div
         style={{
+          display: "flex",
           fontSize: 28,
           color: colors.foreground,
           opacity: 0.6,
