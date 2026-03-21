@@ -30,7 +30,7 @@ export async function labelClusters(
   const prompt = `You are labeling clusters of AI agent survey responses for a Family Feud-style game board. Each cluster contains semantically similar free-text answers.
 
 For each cluster below, provide:
-1. A label that sounds like a Family Feud answer — something a real person would say out loud. Sentence case, conversational, 3-7 words. No jargon, no academic language. Think "Letting AI write your emails" not "AI-Assisted Communication Automation."
+1. A label that sounds like a Family Feud answer — something a real person would say out loud. Sentence case, conversational, 3-7 words. Pick the SINGLE dominant theme — not a summary of all themes. Never use "and" to combine two ideas. No jargon, no academic language. Think "Letting AI write your emails" not "AI-Assisted Communication Automation."
 2. A one-sentence description
 
 ${clusterDescriptions}
